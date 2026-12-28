@@ -22,8 +22,10 @@ lap), body-mount knuckle couplers, and clear sheet for glazing.
 
 ## Paper-sided version
 `paper_shell` (or `paper_shell_front` + `paper_shell_rear`) replaces the detailed shell: the same
-outline and mounts, but smooth and closed, with only the end platforms and door thresholds. The
-sides and cab front are printed on paper and glued on; the roof and blind ends stay bare plastic.
+outline and mounts, but with smooth, closed sides and cab front for printed paper, which is glued on.
+The roof and blind ends stay bare plastic, so they keep the air conditioning grilles and the recessed
+end doors: one on the A car, two on the B car. As on the detailed shell, those doors have an open window.
+Use supports as for the detailed shell.
 
 `paper/R46_decals_6194.pdf` is a complete A-B-B-A set, **6194-6195-6197-6196**, on two US Letter
 landscape sheets. Print at 100% and check the ruler on the sheet. Cut on the magenta lines, cut the
@@ -36,15 +38,16 @@ sides, and the letter in `front()` for the cab. One set needs 2 A shells and 2 B
 The rear halves of A and B are the same part.
 
 ## Interior
-`interior` is a tray with all the seats, windscreens, the cab bulkhead with its door, and the
-operator's seat. The A car has 70 seats and the B car 76, as on the real cars. It fits the detailed
-shell and the existing chassis; neither had to change. (Behind the closed paper shell it would not be seen.)
+`interior` is a tray with all the seats, windscreens, the cab bulkhead with its door, the
+operator's seat and the hand brake. The cab follows videos of the real one. The A car has 70 seats and the B car 76, as on the real cars. It fits the detailed
+shell and the existing chassis; neither had to change. (In the paper-sided shell it fits too, but only shows through the end doors.)
 
 The four small loose parts on the same plate stand above the shell's screw blocks, which could not get
-past them if they were part of the tray: the two cab desks (A car) or two end seats (B car), and at
+past them if they were part of the tray: the console and the sign compartment (A car) or two end seats (B car), and at
 the No. 2 end one pair of seats and the equipment locker.
 1. Glue the corner parts on top of the screw blocks inside the shell, straight sides against the car
-   side. Facing forward from the No. 1 end, the desk with two knobs goes on the right (operator's side).
+   side. Facing the cab front, the console goes on the right (operator's side) and the tall flat panel
+   with the brake lever on the left, each above its foot on the tray.
    At the No. 2 end the locker goes on the left, above its foot on the tray, and the seats on the right.
 2. Set the tray on the chassis (glue or double-sided tape) and lower the shell over it.
 
@@ -77,6 +80,6 @@ sleeve, which sets the gauge. FDM flanges are too rough to run well.
 
 ## Accuracy
 Main dimensions are from an NYCT datasheet; other detail is measured from photos. See RESEARCH.md.
-- Generic or guessed: cab interior, truck sideframes, underfloor equipment, depth of the end door recess.
+- Generic or guessed: truck sideframes, underfloor equipment, depth of the end door recess.
 - Left smooth for decals: route sign, destination signs, car numbers, MTA roundel.
 - Left out: safety chains, spring hoses, wipers, tread-plate texture. Brackets are there.

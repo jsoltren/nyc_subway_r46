@@ -32,6 +32,7 @@ screw_head  = 4.4;
 $fn = 32;
 e = 0.01;
 function s(in) = in * 25.4 / scale_ratio;
+function s_in(mm) = mm * scale_ratio / 25.4;
 
 // ---- Prototype dimensions (inches) ----
 // [D] = dimensioned on the NYCT datasheet, [d] = scaled from its drawing,
@@ -266,15 +267,20 @@ module mounts() {
 module screw_holes()
   for (x=[x_scr, s(L)-x_scr], k=[-1,1]) translate([x, k*11, s(z_floor)-e]) cylinder(d=screw_pilot, h=5);
 
-// Plain shell for printed paper sides and front (paper/decals.py): same envelope and
-// mounts, smooth and closed, with only the end platforms and door thresholds.
+module grilles() for (x=[x_joint+15.5, L-x_joint-15.5], k=[-1,1]) grille(x, k);
+
+// Plain shell for printed paper sides and front (paper/decals.py): same envelope and mounts.
+// Sides and cab front are smooth and closed, with only the end platforms and door thresholds;
+// the surfaces that get no paper keep their roof grilles and recessed blind-end doors.
 module paper_shell() difference() {
   union() {
     difference() {
       union() { body(); thresholds(); for (n=[0,1]) platform(n); }
       body(-wall, 20);
-      for (n=[0,1]) apron_cut(n);
+      for (n=[0,1]) { apron_cut(n); if (!is_cab(n)) on_end(n) rdoor_2d(); }
+      grilles();
     }
+    for (n=[0,1]) if (!is_cab(n)) rear_door(n);
     mounts();
   }
   screw_holes();
@@ -286,7 +292,7 @@ module shell() difference() {
       body(-wall, 20);                                       // hollow
       both_sides() sides_open_2d();                          // doors and windows
       for (n=[0,1]) { end_cuts(n); apron_cut(n); if (!is_cab(n)) on_end(n) rdoor_2d(); }
-      for (x=[x_joint+15.5, L-x_joint-15.5], k=[-1,1]) grille(x, k);
+      grilles();
     }
     for (n=[0,1]) if (!is_cab(n)) rear_door(n);
     // recessed door leaves
@@ -409,33 +415,85 @@ module pair(x, dir, k) at_floor(x) sides(k) translate([0,yw,0]) rotate([90,0,0])
 module windscreen(x, k) at_floor() sides(k) translate([s(x)-scr/2, yw, 0]) rotate([90,0,90]) linear_extrude(scr)
   scale([-1,1]) polygon([[0,0],[9,0],[22,13],[22,45],[20.5,46.5],[0,46.5]] * s(1));
 module lining(x0, x1) at_floor(x0) for (k=[-1,1]) sides(k) translate([0,yw-.6,0]) cube([s(x1-x0), .6, s(36)]);
-module cab() {
-  bx = x_blk-2.3;
-  intersection() {                                           // bulkhead with a centre door
+// Cab [M]: from videos of cars 6088, 6192 and 6252 (see RESEARCH.md), sized against the doors and windows.
+// Facing forward, y>0 is on the right. (x, height) profiles run across the car from y0 to y1.
+module across(y0, y1) at_floor() translate([0,s(y1),0]) rotate([90,0,0]) linear_extrude(s(y1-y0)) children();
+module box(x, y, z) at_floor() translate([s(x[0]),s(y[0]),s(z[0])]) cube([s(x[1]-x[0]),s(y[1]-y[0]),s(z[1]-z[0])]);
+// Controls on the console: y across, d inches down its upper or lower slope
+module on_upper(y, d) at_floor() translate([s(23+d*.707), s(y), s(38-d*.707)]) rotate([0,45,0]) children();
+module on_lower(y, d) at_floor() translate([s(27+d*.966), s(y), s(34-d*.258)]) rotate([0,14.9,0]) children();
+module knob(d=.4, h=.2) translate([0,0,-.1]) cylinder(d=d, h=h+.1, $fn=16);
+module bulkhead() {
+  bx = x_blk-2.3;                                            // face on the cab side
+  intersection() {
     body(-wall-.3, 20);
     difference() {
       union() {
         at_floor(bx) translate([0,-15.1,0]) cube([s(2.3), 30.2, 40]);
-        at_floor(bx) rotate([90,0,90]) translate([0,0,-.25]) linear_extrude(s(2.3)+.5) {
-          intersection() { ring(.3) translate([0,s(39)]) rrect(s(28), s(77), s(2)); translate([-20,0]) square(40); }
-          for (k=[-1,1]) translate([k*s(32),s(60)]) ring(.3) rrect(s(22), s(28), .1);         // card frames
+        at_floor(bx) rotate([90,0,90]) {
+          translate([0,0,-.25]) linear_extrude(s(2.3)+.5)    // door frame, both sides
+            intersection() { ring(.3) translate([0,s(37.5)]) rrect(s(32), s(79), .1); translate([-20,0]) square(40); }
+          linear_extrude(s(2.3)+.25) {                       // passenger side
+            for (k=[-1,1]) translate([k*s(33.2),s(49.3)]) ring(.35) rrect(s(27.5), s(31.5), .1); // ad frames
+            translate([0,s(53)]) ring(.35) rrect(s(22), s(30), s(4));                            // window frame
+            translate([s(13),s(30.5)]) square([s(3.5),s(10)], center=true);                      // latch
+            translate([s(22),s(72.5)]) square([s(8.5),s(3.2)], center=true);                     // car number
+          }
         }
       }
-      at_floor(bx) rotate([90,0,90]) translate([0,s(58),-1]) linear_extrude(4) rrect(s(15), s(30), s(3));
+      at_floor(bx) rotate([90,0,90]) translate([0,s(53),-1]) linear_extrude(4) rrect(s(22), s(30), s(4));
     }
   }
-  intersection() {                                           // desks under the windshields: corner pieces
-    body(-wall-.5, 20);
-    for (k=[-1,1]) at_floor() sides(k) translate([0,yw,0]) rotate([90,0,0]) linear_extrude(s(35))
-      polygon([[20,0],[41,0],[41,31],[44,34],[44,36],[20,36]] * s(1));
-  }
-  at_floor() {                                               // operator's side, y>0: controls and seat
-    for (y=[24,42]) translate([s(38), s(y), s(35)]) cylinder(d=1, h=1.1);
-    translate([s(62), s(34), 0]) {
-      cylinder(d=s(9), h=s(5)); cylinder(d1=s(5), d2=s(14), h=s(15.2), $fn=24);
-      translate([-s(7.5),-s(7.5),s(15)]) cube([s(15),s(15),s(3)]);
-      translate([s(5),-s(7.5),s(15)]) cube([s(2.5),s(15),s(22)]);
+}
+// Console and sign compartment, at the front wall. The shell's screw blocks take up the corners, so
+// these become corner pieces, with feet on the tray between the blocks.
+module cab_front() intersection() {
+  body(-wall-.5, 20);
+  union() {
+    // console: a pedestal at the left, a deeper box under the controller at the right
+    across(17.5, 31.5) polygon([[20,0],[33,0],[33,17],[42,26],[42,30],[27,34],[23,38],[20,38]] * s(1));
+    across(31, 52)     polygon([[20,0],[37,0],[37,21],[42,26],[42,30],[27,34],[23,38],[20,38]] * s(1));
+    for (y=[20,22.5,25.5,28.5]) on_upper(y, 1.4) knob();
+    for (y=[20.5,23,25.5,28,30.5]) on_upper(y, 4.1) knob();
+    for (p=[[26,2],[29.5,2.5],[20.5,5.5],[23.5,5],[26.5,5.2],[22,8.6],[24.7,8.3],[27.3,8],[30.3,8.6],[22,11.7]]) on_lower(p[0], p[1]) knob();
+    for (y=[25,28.6]) on_lower(y, 11.7) translate([0,0,.05]) cube([.7,.7,.3], center=true);
+    on_upper(34.8, 2.7) knob(s(4), .25);                                   // air gauge
+    for (y=[39.5,42]) on_upper(y, 1.8) knob();
+    box([28.5,40.5], [33.7,45.7], [28,37.5]);                              // master controller
+    at_floor() translate([s(33),s(41.5),s(37)]) cylinder(d=s(5.2), h=s(3.5));
+    hull() for (p=[[33,41.5,39],[31.5,46.5,43.5]]) at_floor() translate(p*s(1)) sphere(d=.55, $fn=16);
+    at_floor() translate([31.5,46.5,43.5]*s(1)) sphere(d=.8, $fn=16);
+    for (y=[23.5,34]) box([20,23], [y,y+3], [37,42]);                      // signal lights, and the
+    box([20,23], [28,32.5], [37,43]);                                      // speedometer between them
+    // sign compartment: a flat panel, with the hand brake lever lying across it
+    difference() {
+      box([20,25], [-50,-17], [0,78]);
+      for (z=[33,42]) box([24.3,26], [-46,-16], [z-.45,z+.45]);
     }
+    hull() for (p=[[-25,34.5],[-43,38.7]]) box([24.5,26.8], [p[0]-.8,p[0]+.8], [p[1]-1.6,p[1]+1.6]);
+  }
+}
+module hand_brake() {
+  box([26.8,35.8], [-27,-18], [0,1.9]);
+  box([28.5,33.5], [-24.7,-20.3], [0,32]);
+  at_floor() translate([s(31),s(-20.3),s(32)]) rotate([90,0,0]) cylinder(d=s(5.8), h=s(4.4));
+  box([28.8,33], [-20.4,-18], [10,33]);                      // chain housing
+}
+module cab() {
+  bulkhead(); cab_front();
+  // beside the door: partition with a thicker lower panel, and a low box reaching past it to the side wall
+  intersection() {
+    body(-wall-1.25, 20);
+    union() {
+      box([49,x_blk-1], [-19.7,-18], [0,78]);
+      box([49,x_blk-1], [-19.7,-17.2], [0,37]);
+      box([45.7,x_blk-1], [-60,-17.2], [0,16]);
+    }
+  }
+  at_floor() translate([s(61), s(35), 0]) {                  // operator's seat
+    cylinder(d=s(9), h=s(5)); cylinder(d1=s(5), d2=s(14), h=s(16.2), $fn=24);
+    translate([-s(8),-s(8.5),s(16)]) cube([s(16),s(17),s(3.5)]);
+    translate([s(5.5),-s(8.5),s(16)]) cube([s(2.5),s(17),s(18)]);
   }
 }
 x_end = 13.25; h_blk = 3.5;           // reach of the shell's screw blocks from each end, and their height, mm
@@ -457,7 +515,7 @@ module furniture() {
     body(-wall-1.25, 20);
     union() {
       for (i=[0:3], k=[-1,1]) { windscreen(doors[i]-(e0+e1)/2, k); windscreen(doors[i]+(e0+e1)/2, k); }
-      lining(20, doors[0]-e0); lining(doors[3]+e0, L-20);
+      lining(car=="A" ? s_in(x_end) : 20, doors[0]-e0); lining(doors[3]+e0, L-20);
       for (i=[0:2]) lining(doors[i]+e0, doors[i+1]-e0);
       for (i=[0:2], k=[-1,1]) {                               // each bay: 3 along the side, 2+2 back to back, 3
         bench(doors[i]+e1, 3, k); bench(doors[i+1]-e1-3*seat_w, 3, k);
@@ -483,6 +541,10 @@ module tray() difference() {
         translate([0,-yw,0]) cube([s(L), 2*yw, i_fl]);
         translate([s(L-44), -8.7, 0]) cube([s(22.5), 8.7-yw+s(34), h_blk-.05]);     // foot of the locker
       }
+    }
+    if (car=="A") {
+      hand_brake();
+      intersection() { cab_front(); at_floor() translate([0,-8.7,0]) cube([x_end, 17.4, h_blk-.05]); }  // feet of the cab front
     }
   }
   interior_cuts();

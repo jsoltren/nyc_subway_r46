@@ -89,6 +89,8 @@ are blind (B); the datasheet [4] says the same. The lowest number of a set divid
 - Second number plate (835" from the No. 1 anticlimber) and flag position are approximate (M).
 - Checked against sliced STLs at three heights: paper lengths match the shell surface within 0.03 mm,
   before paper thickness. Slots match the thresholds within 0.1" (0.03 mm). Not checked: a real print and glue-up.
+- The roof grilles and recessed blind-end doors are the detailed shell's own parts. The grilles are on the roof
+  shoulder, above the top edge of the side paper, and no paper goes on the blind ends, so the decals are unchanged.
 - The plain shells pass the same chassis, insertion and joint checks as the detailed ones.
 
 ## Interior
@@ -100,9 +102,9 @@ having 3 along the wall, 2+2 crosswise back to back, 3 along the wall; 2 seats e
 - **B car, 76 seats:** no plan found. At the No. 1 end, 3 along the wall plus a pair against the end wall, on each
   side, gives exactly the 6 extra seats. Photo [q] shows that arrangement, and [r] (car 5839) shows pairs on
   both sides of an end door.
-- **Cab (M, G):** full width [8]; the exterior photos show cab windows on both sides. Bulkhead is wood grain with
+- **Cab (M):** full width [8]; the exterior photos show cab windows on both sides. Bulkhead is wood grain with
   the car number [s]. Its position (about 5' 7" behind the body end) is what two seats leave behind door 1.
-  Center door, card frames, desks and operator's seat are simplified guesses: no cab photo was found.
+  The rest is from videos; see the next section.
 - **Seats (M) [n] [o] [p]:** fiberglass buckets with raised dividers, wood-grain windscreens with a rounded lower corner.
 - **Colors, for painting:** orange and yellow seats with beige edges, beige walls, dark wood-grain windscreens and
   bulkhead, dark speckled floor, stainless poles.
@@ -115,11 +117,38 @@ having 3 along the wall, 2+2 crosswise back to back, 3 along the wall; 2 seats e
 | Floor is 0.5 mm (1.7") high | the tray lies on the chassis floor |
 | Overhead rails, lights, ads and seat-end poles left out | too thin, or not visible |
 
-Checked in software, A and B cars: tray and corner pieces against shell, shell halves and chassis when assembled,
-and the shell lowered over the tray in 15 steps: no contact. Two controls (tray widened to 14.8 mm half width;
+### Cab, from videos
+Three videos supplied for this project (not in the repository): [v1] car 6192, through the bulkhead door with its
+window out; [v2] car 6088, inside the cab; [v3] car 6252, over the operator's shoulder (from about 16:00).
+Nothing in them gives a dimension directly. Sizes are estimated by proportion against the doors (77" bulkhead
+door, 32" wide) and windshield sill (38" above the floor), so expect errors of a few inches.
+
+| Feature | Seen in | Modelled as |
+|---|---|---|
+| Bulkhead door, center, stainless, rounded window | v1 | 32 x 77", window 22 x 30", 38-68" above the floor |
+| Bulkhead, passenger side: ad frame each side, latch and car number plate on the operator's side | v1 | raised outlines |
+| Console, operator's side: steep upper slope, shallow lower slope, buttons, two square key switches, air gauge | v1 v2 v3 | 38" high at the back, 30" at the front lip |
+| Master controller: box with a round drum and crank handle, on the right part of the console | v1 v2 v3 | 12" square, handle to the right |
+| Two green signal lights with the speedometer between them, on the windshield sill | v1 v2 v3 | three blocks |
+| Under the console: narrow pedestal at the left, deeper box at the right | v1 | solid |
+| Other side: no desk. A flat panel closes off the route sign compartment | v1 | 78" high, two panel seams |
+| Hand brake: stand beside the storm door, long lever toward the car side | v1 | stand on the tray, lever in relief on the panel |
+| Partition from the bulkhead beside the door, thicker below 37", with a 16" box reaching past it | v1 | partition to 49" and box to 45.7" from the anticlimber |
+| Operator's seat: dark red-brown vinyl cushion | v1 | cushion and back; the pedestal is a guess (G) |
+
+- What the partition and low box are for is not clear from the video, nor what is behind them. The cab side of the
+  bulkhead is not shown either, and is left plain.
+- Left out: the announcement panel, notice and intercom on the corner post, door handles, wiper, radio.
+- **Colors:** cream walls and console body, black console top, bare metal controller lid, stainless doors,
+  yellow brake lever, upper part of the partition stained yellow, grey-brown floor.
+- [v3] was filmed in August 2018 and the others are undated, so some fittings, such as the digital speedometer,
+  may be later than 1992.
+
+Checked in software, A and B cars: tray and corner pieces against detailed shell, shell halves and chassis when assembled,
+and the shell lowered over the tray in 15 steps: no contact. In place, they also clear the paper shells. Two controls (tray widened to 14.8 mm half width;
 corner pieces lowered into the blocks) were both reported as collisions. All six STLs are closed, with five
-separate solids per car (three per half). No underside is flatter than 45 degrees except small lips of about 1 mm
-and the 4 mm top of the bulkhead window. Not checked: a real print.
+separate solids per car (three per half). No underside is flatter than 45 degrees except small lips of about 1 mm,
+the master controller handle, and the 4 mm top of the bulkhead window. Not checked: a real print.
 
 ## Guesses and simplifications (G)
 - Underfloor equipment is representative; truck sideframes are generic, not the Buckeye casting.
@@ -154,7 +183,7 @@ OpenSCAD 2021.01: it rejects them, then reports "empty", which looks like a pass
 1. Truck sideframe and underfloor layout, from a square-on side photo.
 2. Depth of the end door recess.
 3. Whether the destination sign position is the same on B cars (assumed from the datasheet drawing).
-4. Cab interior and bulkhead, from photos.
+4. Cab: the operator's seat mounting, and what is behind the partition across from it.
 5. B car floor plan at the No. 1 end.
 
 ## Sources
@@ -186,6 +215,11 @@ They are not copied here; check each file page for its license.
 - [q] `DSC02992subway.jpg`
 - [r] `Empty A Train.jpg` (car 5839)
 - [s] `R46 5884 Number Plate.jpg`
+
+Videos (title, YouTube ID; local copies in `cab/`, not committed):
+- [v1] "R46 #6192 with a kicked off cab door", KkWYWwv7zII
+- [v2] "The inside of an R46 cab", eNQBTKrumT8
+- [v3] "R46 A Train Railfan Window Cab Ride Towards Rockaway Park (8/4/18)", 8xrLNCLId8Q
 
 On nycsubway.org, linked from [3]:
 - [j] image 119450 (car 681)
