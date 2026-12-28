@@ -13,7 +13,7 @@ The files in `stl/` are for the 0.4 mm nozzle, except the interiors, which need 
 | `shell` | 1 | 261 long, turned 45 degrees: 200 x 200 on the bed |
 | or `shell_front` + `shell_rear` | 1 each | 124 and 142 long, glued at an internal collar |
 | `chassis` (or `chassis_front` + `chassis_rear`) | 1 | 257 long, also turned 45 degrees |
-| `truck` | 2 | 31 x 33 |
+| `truck` | 2 | 36 x 34; long horn toward the middle of the car |
 | `interior` (or `interior_front` + `interior_rear`), optional | 1 | 253 long, also turned 45 degrees |
 | `wheels` (optional, display only) | 2 | 4 wheels and 2 sleeves each |
 
@@ -75,13 +75,18 @@ sleeve, which sets the gauge. FDM flanges are too rough to run well.
   storm door openings need them; the side window tops are 17 mm bridges.
 - 0.4 mm nozzle: 0.12 mm layers, 3 walls, Arachne wall generator. Trim is 0.45 mm wide, 0.35 high.
 - 0.2 mm nozzle: re-export with `nozzle=0.2` for finer trim (0.25 wide, 0.22 high), 0.08-0.10 layers.
-- Chassis prints flat, floor side down, no supports. Trucks need supports under the bolster.
+- Chassis prints flat, floor side down, no supports. Trucks print upright and need
+  supports under the bolster, sideframes and horns.
 - ABS shrinks more and may warp on the long diagonal: add a brim, or print the halves.
   Print shell and chassis in the same material so they shrink together.
 - Print one truck first, then `shell_front`, before committing to a full shell.
 
 ## Accuracy
 Main dimensions are from an NYCT datasheet; other detail is measured from photos. See RESEARCH.md.
-- Generic or guessed: truck sideframes, underfloor equipment, depth of the end door recess.
+- `docs/chassis_labels.pdf` names every part of the chassis and truck, with the evidence for each. Its script
+  `docs/chassis_labels.py` redraws it from the STLs.
+- Underfloor equipment is placed from side photos, to about 10 in on the real car. The grids and air tank are certain;
+  what most of the boxes are is not. A and B cars share one chassis, although the real ones differ somewhere.
+- Guessed: how far the underfloor boxes reach inward, traction motors, depth of the end door recess.
 - Left smooth for decals: route sign, destination signs, car numbers, MTA roundel.
 - Left out: safety chains, spring hoses, wipers, tread-plate texture. Brackets are there.

@@ -342,27 +342,58 @@ module shell_front() union() {
 module shell_rear() intersection() { children(); side_of(false, s(x_split)); }
 
 // ================= Chassis =================
-module ubox(x, w, y0, y1, zb, n=0) difference() {
-  translate([s(x), min(s(y0),s(y1)), s(zb)]) cube([s(w), abs(s(y1-y0)), z_cb-s(zb)+.2]);
-  if (n>0) for (i=[1:n]) for (y=[y0,y1])                     // door and grille lines
-    translate([s(x+i*w/(n+1)), s(y), s((zb+38)/2)]) cube([.4, .5, s(38-zb-5)], center=true);
+// Underfloor equipment, placed from photographs: positions are good to about 10 in. What each box
+// is, and how sure that is: docs/chassis_labels.pdf and RESEARCH.md. Both car types share it.
+// k: side, 1 = right facing forward (y>0), -1 = left. x0, x1, y0, y1, zb in inches; zb is the bottom.
+z_cbi = s_in(z_cb);
+module ebox(k, x0, x1, y0, y1, z0, z1=z_cbi+.5) scale([1,k,1]) translate([s(x0),s(y0),s(z0)]) cube([s(x1-x0),s(y1-y0),s(z1-z0)]);
+// Cabinet with n raised door panels; latch adds clips along the bottom edge
+module cabinet(k, x0, x1, zb, y0=22, y1=49, n=1, latch=false) {
+  ebox(k, x0, x1, y0, y1, zb);
+  w = (x1-x0-1.5)/n;
+  for (i=[0:n-1]) ebox(k, x0+1.5+i*w, x0+i*w+w, y1-1, y1+1.1, zb+1.8, 36.5);
+  if (latch) for (i=[1:3]) ebox(k, x0+i*(x1-x0)/4-1, x0+i*(x1-x0)/4+1, y1, y1+2, zb+1, zb+5);
+}
+// Bank of open resistor grids: rail on top, two rows of insulators in three groups
+module grids(k, x0, x1, zb=16) {
+  ebox(k, x0, x1, 24, 45.5, zb+1);
+  for (x=[x0, x1-2]) ebox(k, x, x+2, 24, 49, zb);
+  ebox(k, x0-1.5, x1+1.5, 40, 51, 31.8, 34.2);
+  g = (x1-x0-4)/3;
+  for (z=[zb+3, zb+9.5], i=[0:2], j=[0:2]) ebox(k, x0+2+(i+.5)*g+(j-1)*4.7-1.5, x0+2+(i+.5)*g+(j-1)*4.7+1.5, 45, 48.5, z, z+4);
+}
+// Horizontal tank with domed ends, joined to the floor
+module tank(k, x0, x1, y, z, r, strap=0) scale([1,k,1]) translate([0,s(y),s(z)]) {
+  hull() { translate([s(x0+r*.4),0,0]) rotate([0,90,0]) cylinder(r=s(r), h=s(x1-x0-r*.8)); 
+           translate([s(x0),0,0]) rotate([0,90,0]) cylinder(r=s(r*.6), h=s(x1-x0)); }
+  translate([s(x0+r*.4),-s(r*.95),0]) cube([s(x1-x0-r*.8), s(r*1.9), z_cb-s(z)+.2]);
+  if (strap>0) for (i=[1:strap]) translate([s(x0+i*(x1-x0)/(strap+1))-.3,0,0]) rotate([0,90,0]) cylinder(r=s(r)+.3, h=.6);
+}
+module equipment() {
+  // left side, front to rear
+  cabinet(-1, 300, 320, 23, y1=46);
+  tank   (-1, 325, 400, 42, 36, 8, 2);                      // air reservoir
+  grids  (-1, 405, 462);  grids(-1, 477, 534);
+  cabinet(-1, 556, 612, 14, n=3);
+  cabinet(-1, 629, 654, 13, latch=true);
+  cabinet(-1, 656, 671, 13, y1=47);
+  tank   (-1, 675, 692, 42, 29, 6);
+  // right side, front to rear
+  cabinet( 1, 210, 239, 16);
+  cabinet( 1, 263, 288, 15, n=2);
+  ebox   ( 1, 297, 305, 30, 46, 24);  tank(1, 306, 322, 41, 30, 5);
+  cabinet( 1, 340, 357, 25, y1=46);
+  cabinet( 1, 369, 392, 24);  ebox(1, 377, 385, 36, 46, 16);     // red box and the stub below it
+  grids  ( 1, 403, 460);  grids(1, 475, 532);
+  cabinet( 1, 592, 633, 15, n=2);
 }
 module chassis() {
   difference() {
     union() {
       intersection() { body(-wall-clr, 20); translate([-1,-50,z_cb]) cube([s(L)+2,100,floor_t]); }
       for (t=trucks) translate([s(t),0,7]) cylinder(d=7, h=z_cb-7+.2);
-      // Representative underfloor equipment, not a surveyed layout
-      ubox(226, 62,  20,  51, 16, 3);  ubox(226, 40, -51, -22, 18, 2);
-      ubox(300, 34,  26,  51, 20, 1);  ubox(278, 70, -51, -18, 15, 5);
-      ubox(346, 84,  16,  51, 15, 6);  ubox(362, 50, -51, -26, 19, 2);
-      ubox(442, 46,  24,  51, 18, 2);  ubox(424, 78, -51, -16, 15, 4);
-      ubox(500, 72,  18,  51, 15, 4);  ubox(514, 38, -51, -24, 20, 1);
-      ubox(584, 56,  22,  51, 17, 3);
-      ubox(216, 440, -7, 7, 28);                              // centre spine, stiffens the floor
-      // air tank
-      translate([s(566), -s(40), s(27)]) rotate([0,90,0]) cylinder(d=s(20), h=s(80));
-      for (x=[576,628]) translate([s(x), -s(44), s(27)]) cube([s(5), s(8), z_cb-s(27)+.2]);
+      equipment();
+      ebox(1, 216, 656, -7, 7, 28);                           // centre spine: not on the real car, stiffens the floor
     }
     for (t=trucks) {
       translate([s(t),0,7]) cylinder(d=screw_pilot, h=8);
@@ -380,7 +411,7 @@ module chassis() {
   }
 }
 // Halves joined by a half-lap at mid-car: glue, or two M2 screws
-xl = 226+62+6;                       // lap start, in a gap in the equipment
+xl = 250 + s_in(6);                  // screw line; the cut starts at 250, in a gap in the equipment
 module lap_cut(front) {
   x0 = s(xl)-6; zm = z_cb + floor_t/2;
   if (front) { side_of(false, x0+12); translate([x0,-50,-50]) cube([13,100,50+zm+.05]); }
@@ -555,29 +586,49 @@ module interior() { tray(); for (n=[0,1], k=[-1,1]) corner(n, k); }
 module interior_plate(ends=[0,1], x=s(L)/2) { tray(); for (n=ends, k=[-1,1]) corner_flat(n, k, x+(n==0?-16:3)); }
 
 // ================= Truck =================
-// Outside-frame truck for pinpoint wheelsets. Origin: pivot at rail level.
+// Buckeye cast frame, from photographs of frames 19325 and 20302, for pinpoint wheelsets.
+// Origin: pivot at rail level. +x is the inboard end, with the long horn: it faces mid-car.
+module frame2d() {                             // inches: x from the pivot, z above rail
+  w = wheelb/2;
+  scale(s(1)) offset(-1) offset(1) {
+    polygon([[-57,27.5],[-57,31.5],[-52,32.3],[50,32.3],[65,24],[65,19.5],[53,26.5],[-50,26.5]]);     // top rail and horns
+    for (k=[-1,1]) scale([k,1]) {
+      polygon([[19,27],[w-11,13],[w-8,10.5],[w+7.5,10.5],[w+10.5,15],[w+10.5,27]]);                   // pedestals
+      translate([0,11]) square([w,5]);                                                                // lower member
+    }
+    translate([-12,11]) square([24,18]);                                                              // bolster end
+  }
+}
 module truck() {
-  za = wheel_d/2; wb = s(wheelb); yi = axle_len/2 - 1.0; ft = 2.5;
+  za = wheel_d/2; w = wheelb/2; wb = s(wheelb); yi = axle_len/2 - 1.0; ft = 2.5; yo = yi+ft;
+  module out(x0,x1,z0,z1,d,y=yo) translate([s(x0),y-.3,s(z0)]) cube([s(x1-x0),d+.3,s(z1-z0)]);      // block standing d proud of the frame
   difference() {
     union() {
       for (k=[-1,1]) scale([1,k,1]) {
-        translate([0,yi+ft,0]) rotate([90,0,0]) linear_extrude(ft) {
-          offset(-.5) offset(.5) {
-            polygon([[-wb/2-3.6,za+.4],[-wb/2-3.6,za+3],[-6,za+3.2],[6,za+3.2],[wb/2+3.6,za+3],[wb/2+3.6,za+.4],
-                     [wb/2-3,za+.4],[5,za-1.6],[-5,za-1.6],[-wb/2+3,za+.4]]);
-            for (i=[-1,1]) translate([i*wb/2,za+.3]) square([4.4,4.6], center=true);
+        difference() {
+          translate([0,yo,0]) rotate([90,0,0]) linear_extrude(ft) frame2d();
+          for (i=[-1,1]) translate([s(i*w),yo-.45,0]) rotate([-90,0,0]) linear_extrude(1) difference() {   // arch over the journal box
+            translate([-s(8.6),-s(27.6)]) square([s(17.2),s(20)]);
+            translate([-s(7),-s(26)]) square([s(14),s(20)]);
           }
+          translate([-s(12),yo-.8,s(16)]) cube([s(24),1,s(10.5)]);                                    // bolster end sits back
         }
         for (i=[-1,1]) {
-          translate([i*wb/2, yi+ft, za]) rotate([-90,0,0]) cylinder(d=3, h=.5);       // journal covers
-          translate([i*6.6, yi+ft, za+1.5]) cube([2.2,1,2], center=true);             // brake units
+          out(i*w-6.5, i*w+6.5, 9.5, 24.5, .5);                                                       // journal box
+          translate([s(i*w), yo+.4, za]) rotate([-90,0,0]) difference() { cylinder(d=3.2, h=.6); translate([0,0,.25]) cylinder(d=2.2, h=1); }
+          translate([s(i*19), yi+ft/2, s(15.5)]) for (j=[0:3]) translate([0,0,j*s(2.9)]) {            // coil springs
+            cylinder(d=2.5, h=s(2.9)+.02); translate([0,0,s(.7)]) cylinder(d=3.1, h=s(1.5)); }
+          out(i*28-4, i*28+4, 8.5, 15.5, 1.1);                                                        // shoe beam hangers and bolts
+          for (z=[10.3,13.7]) translate([s(i*28), yo+1, s(z)]) rotate([-90,0,0]) cylinder(d=.8, h=.5);
         }
-        // bolster spring and third-rail shoe beam
-        translate([0, yi+ft, za-1]) cylinder(d=2.6, h=3.6);
-        translate([-5, yi+ft-.2, za-1.4]) cube([10,1.1,1.1]);
-        translate([-1.6, yi+ft-.2, za-2.4]) cube([3.2,2.4,1.1]);
+        out(-28, 28, 9.5, 13.5, 1.1);                                                                 // third-rail shoe beam
+        out(3, 17, 9, 18, 1.5);  out(5, 15, 8.5, 11.5, 2.6);                                          // shoe holder and shoe
+        out(-50, 49, 28.6, 30.4, .35);                                                                // conduit
       }
-      translate([-4, -yi-.5, za-1.2]) cube([8, 2*yi+1, 7-za+1.2]);                      // bolster
+      translate([-3.5, -yi-.5, za-1.2]) cube([7, 2*yi+1, 7-za+1.2]);                                  // bolster
+      translate([-4, -5, za-1.2]) cube([8, 10, 7-za+1.2]);
+      for (a=[0,180]) rotate(a) translate([3.4,-6.2,0]) hull() {                                      // traction motors
+        translate([0,0,3.6]) cube([6.2,8.4,2.6]); translate([1,.4,2.8]) cube([4.2,7.6,4]); }
     }
     for (i=[-1,1], k=[-1,1]) translate([i*wb/2, k*(yi-e), za])                         // bearing cups
       rotate([-90*k,0,0]) cylinder(d1=2.3, d2=.3, h=1.12);
@@ -614,7 +665,7 @@ module assembly() {
   color("silver") shell();
   color("#444") chassis();
   color("orange") interior();
-  for (t=trucks) translate([s(t),0,0]) {
+  for (t=trucks) translate([s(t),0,0]) rotate(t<L/2 ? 0 : 180) {
     color("#333") truck();
     color("#987") for (k=[-1,1]) translate([k*s(wheelb)/2,0,wheel_d/2]) wheelset();
   }
@@ -652,6 +703,6 @@ else if (part=="check_interior") {
 else if (part=="check_lap")     intersection() { chassis_half(true); translate([.02,0,0]) chassis_half(false); }
 else if (part=="check_swing")   intersection() {
   union() { translate([0,0,.02]) chassis(); shell(); }
-  for (t=trucks, a=[-12,0,12]) translate([s(t),0,0]) rotate(a) {
+  for (t=trucks, a=[-12,0,12]) translate([s(t),0,0]) rotate(a + (t<L/2 ? 0 : 180)) {
     truck(); for (k=[-1,1]) translate([k*s(wheelb)/2,0,wheel_d/2]) wheelset(); }
 }

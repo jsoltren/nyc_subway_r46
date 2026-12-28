@@ -154,8 +154,37 @@ corner pieces lowered into the blocks) were both reported as collisions. All six
 separate solids per car (three per half). No underside is flatter than 45 degrees except small lips of about 1 mm
 and the 4 mm top of the bulkhead window. Not checked: a real print.
 
+## Underfloor equipment (M)
+The first chassis had invented boxes. This one is measured from side photos: camera position solved from the door
+sills, door tops and ribs at known places, then each item located on a plane 46-54" from the center line.
+
+| Photo | Side seen | Fit error (rms) |
+|---|---|---|
+| 6062, 14th Street [nycsubway 158349] | A, left | 6.2 px |
+| 5624, "R46 Q at West 8th" | A, right | 2.7 px |
+| 681, 50th Street [nycsubway 119450] | B, right | 3.1 px (18 px if turned end for end) |
+| "An A train in Broad Channel" | A, left; B behind it | 1.7 px; 0.9 px |
+
+- Check: a truck journal in the 6062 photo came out at 731" from the No. 1 end, where the datasheet puts it. In the 5624
+  photo the same check was up to about 10" off, so take 10" as the error. Heights are weaker still: that journal
+  came out about 5" low.
+- Left, front to rear: small box, air tank, two grid banks, large gray cabinet, black cabinet, narrow cabinet, small cylinder.
+- Right, front to rear: two cabinets, round fittings, small box, red box with a stub below, two grid banks, gray cabinet.
+- **A and B look alike.** 681 (B) has the same right side as the A cars, and the B car behind 5710 has the same tank,
+  grids and cabinet on its left. So one chassis serves both.
+- **They cannot be identical.** The datasheet [4] gives A cars the battery and static converter, B cars the compressor. It
+  does not say where, and no photo settled it.
+- Positions and evidence for each item: `docs/chassis_labels.pdf`.
+
+## Trucks (M)
+From frames 20302 (6062 photo) and 19325 ("Minor Derailment in Brooklyn", Wikimedia Commons), and the 5710 photo: deep top
+rail, arch over each journal box, slanted pedestal webs, coil springs, shoe beam hung between the journal boxes, conduit along
+the rail. The inboard end has a long horn sloping down; the outboard end a short flat one. The coil positions (19" either side of
+center) are rough. The frame top is 32" instead of about 33" so that the truck can turn under the skirt.
+
 ## Guesses and simplifications (G)
-- Underfloor equipment is representative; truck sideframes are generic, not the Buckeye casting.
+- Most underfloor boxes are not identified, and their depth toward the center of the car is a guess.
+- Truck: one part for both ends; the taller outer leg of the cab-end truck is left out. Traction motors are guessed.
 - Rib count and pitch are adjusted for printability (4 per group).
 - Omitted: safety chains, hoses, wipers, tread-plate texture.
 
@@ -180,11 +209,12 @@ Not checked: slicing, printing, wheelset fit, coupler height, minimum curve radi
 
 Rerun the collision checks with `part="check_chassis"`, `check_insert`, `check_joint`,
 `check_lap`, `check_swing` and `check_interior` (about 2 minutes): each should report an empty object. As a control,
-`check_chassis` with `clr=-0.1` must not be empty. Do not check by importing the STLs back into
+`check_chassis` with `clr=-0.1` must not be empty. For `check_swing`, a truck raised 1.2 mm at 12 degrees touches the skirt. Do not check by importing the STLs back into
 OpenSCAD 2021.01: it rejects them, then reports "empty", which looks like a pass.
 
 ## Open questions, most useful first
-1. Truck sideframe and underfloor layout, from a square-on side photo.
+1. What the underfloor boxes are, and where the battery, static converter (A) and compressor (B) sit. A photo from below
+   would settle most of it.
 2. Depth of the end door recess.
 3. Whether the destination sign position is the same on B cars (assumed from the datasheet drawing).
 4. Cab: the operator's seat mounting.
