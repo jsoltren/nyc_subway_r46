@@ -24,13 +24,13 @@ lap), body-mount knuckle couplers, and clear sheet for glazing.
 `paper_shell` (or `paper_shell_front` + `paper_shell_rear`) replaces the detailed shell: the same
 outline and mounts, but with smooth, closed sides and cab front for printed paper, which is glued on.
 The roof and blind ends stay bare plastic, so they keep the air conditioning grilles and the recessed
-end doors: one on the A car, two on the B car. Those doors are closed and smooth, ready for a decal (not drawn yet):
-the recess is 9.3 x 23.9 mm with 0.7 mm corners. The doors need no supports: the top of the recess is a 9.3 mm bridge,
+end doors: one on the A car, two on the B car. Those doors are closed and smooth, for the end door
+decals: the recess is 9.3 x 23.9 mm, and the paper is 0.15 mm smaller all round. The doors need no supports: the top of the recess is a 9.3 mm bridge,
 1.2 mm deep. The ceiling and end platforms still do, as on the detailed shell.
 
 `paper/R46_decals_6194.pdf` is a complete A-B-B-A set, **6194-6195-6197-6196**, on two US Letter
 landscape sheets. Print at 100% and check the ruler on the sheet. Cut on the magenta lines, cut the
-slots for the thresholds, glue the sides first and then the front. For another set:
+slots for the thresholds, glue the sides first, then the front and the end doors. For another set:
 
     python3 paper/decals.py 5482      # needs pycairo; writes paper/R46_decals_5482.pdf
 

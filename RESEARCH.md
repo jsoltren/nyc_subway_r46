@@ -90,8 +90,9 @@ are blind (B); the datasheet [4] says the same. The lowest number of a set divid
 - Checked against sliced STLs at three heights: paper lengths match the shell surface within 0.03 mm,
   before paper thickness. Slots match the thresholds within 0.1" (0.03 mm). Not checked: a real print and glue-up.
 - The roof grilles and recessed blind-end doors are the detailed shell's own parts, but these doors have no window,
-  so that a decal can go on them (not drawn yet). The grilles are on the roof shoulder, above the top edge of the
-  side paper, so the existing decals are unchanged.
+  so that a decal can go on them. The grilles are on the roof shoulder, above the top edge of the side paper.
+- End door decals: size and window from the detailed shell. No straight-on photo of a blind end door was found, so the
+  two handles are copied from the cab end's storm door (G).
 - The plain shells pass the same chassis, insertion and joint checks as the detailed ones.
 
 ## Interior

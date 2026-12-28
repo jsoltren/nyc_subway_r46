@@ -299,6 +299,21 @@ def front(c, route="R"):
     p.poly(out); p.stroke(CUT, .2)
     c.restore()
 
+# Blind-end door: rdoor_2d() and storm_win_2d() in r46.scad. The paper is 0.15 mm smaller all round.
+RD_W, RD_Z, RD_PLAY = 32, (47.7, 129.7), .15 * SCALE/25.4
+def end_door(c):
+    """Recessed door at a blind end, origin at the middle of its lower edge."""
+    c.save(); c.scale(IN, IN)
+    p = Pen(c, lambda y, z: (front_s(y, z), z - RD_Z[0] - RD_PLAY))
+    def outline(): p.rrect(0, sum(RD_Z)/2, RD_W - 2*RD_PLAY, RD_Z[1]-RD_Z[0] - 2*RD_PLAY, 2.5)
+    outline(); p.fill(BODY)
+    p.rrect(0, 105, 26, 40.5, 4.2); p.both(FRAME, .5); p.rrect(0, 105, 23.5, 38, 3); p.both(GLASS, .4)
+    # handles, as on the cab end's storm door
+    p.line([(-14, 81), (-7.5, 81)], INK, 1); p.rrect(-13.2, 81, 2.2, 5.5, .3); p.stroke(INK, .35)
+    p.line([(-13, 71), (-7.5, 71)], INK, 1); p.rrect(-13, 71, 2.6, 2.8, .3); p.stroke(INK, .35)
+    outline(); p.stroke(CUT, .2)
+    c.restore()
+
 def note(c, x, y, txt, size=6.5, bold=False):
     c.select_font_face("Nimbus Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
     c.set_font_size(size); c.set_source_rgb(0, 0, 0); c.move_to(x, y); c.show_text(txt)
@@ -327,6 +342,9 @@ def main():
         for i in range(2):                                      # a spare front costs nothing
             front(c_at(c, x0 + (17 + 37*i)*MM, fy)); c.restore()
             note(c, x0 + (3 + 37*i)*MM, fy + 4*MM, f"{cabcar} front" + ("" if i == 0 else " (spare)"), 5.5)
+        for i in range(4):                                      # one for the A car, two for the B car, one spare
+            end_door(c_at(c, x0 + (197 + 14*i)*MM, fy)); c.restore()
+        note(c, x0 + 192.5*MM, fy + 4*MM, "end doors: 1 for the A car, 2 for the B car, 1 spare", 5.5)
         tx, ty = x0 + 80*MM, y + 6*MM
         for i, t in enumerate((
             "Check the ruler first: 100 mm must measure 100 mm. Print with scaling off.",
@@ -334,7 +352,8 @@ def main():
             "Glue sides first, skirt edge level with the bottom of the shell; slots set the position along the car.",
             "Roll the ends round the bonnet corners. Front: fit the notch over the platform.",
             "The front overlaps nothing: its side edges meet the side papers just behind the corners.",
-            "Roof and blind ends stay bare. Color the cut paper edges with a gray marker before gluing.")): note(c, tx, ty + i*3.4*MM, t, 6.2)
+            "End doors go in the recesses at the blind ends, handles at the left. They are cut a little small on purpose.",
+            "The roof and the rest of the blind ends stay bare. Color the cut paper edges with a gray marker before gluing.")): note(c, tx, ty + i*3.4*MM, t, 6.2)
         ry = ty + 25*MM
         for i in range(101):
             h = 3 if i % 10 == 0 else 2 if i % 5 == 0 else 1.2
