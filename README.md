@@ -48,14 +48,24 @@ The rear halves of A and B are the same part.
 operator's seat and the hand brake. The cab is open across the full width of the car, and follows videos of the real one. The A car has 70 seats and the B car 76, as on the real cars. It fits the detailed
 shell and the existing chassis; neither had to change. (It fits the paper-sided shell too, but cannot be seen there.)
 
-The four small loose parts on the same plate stand above the shell's screw blocks, which could not get
-past them if they were part of the tray: the console and the sign compartment (A car) or two end seats (B car), and at
-the No. 2 end one pair of seats and the equipment locker.
-1. Glue the corner parts on top of the screw blocks inside the shell, straight sides against the car
-   side. Facing the cab front, the console goes on the right (operator's side) and the tall flat panel
-   with the brake lever on the left, each above its foot on the tray. That panel is the front wall of the
-   cab beside the storm door, which closes off the route sign; it can be left out.
-   At the No. 2 end the locker goes on the left, above its foot on the tray, and the seats on the right.
+### The loose corner pieces
+Each interior comes with four small separate pieces, two at each end of the car (the `_front` and `_rear` files have two
+each). They sit on top of the screw blocks in the corners of the shell. The blocks would hit them on the way down if they were
+part of the tray. **Left and right are always as seen facing forward**, toward the No. 1 (cab) end.
+
+| Piece | Files | Goes at |
+|---|---|---|
+| Operator's console, with the controller handle and gauges | `A_interior`, `A_interior_front` | No. 1 end, right |
+| Tall thin panel with the brake lever: the cab's front wall beside the storm door, closing off the route sign | `A_interior`, `A_interior_front` | No. 1 end, left |
+| Two pairs of seats, mirror images | `B_interior`, `B_interior_front` | No. 1 end, one each side |
+| Pair of seats with an end panel | all full and `_rear` interiors | No. 2 end, right |
+| Tall solid block: the equipment locker | all full and `_rear` interiors | No. 2 end, left |
+
+The console, tall panel and locker each stand above a matching foot on the tray. All four pieces are for looks only and can
+be left out.
+
+### Fitting it
+1. Glue the corner pieces on top of the screw blocks inside the shell, straight sides against the car side.
 2. Set the tray on the chassis (glue or double-sided tape) and lower the shell over it.
 
 Print with the 0.2 mm nozzle, 0.10 mm layers, flat on the floor side, no supports. Use shell-to-chassis
