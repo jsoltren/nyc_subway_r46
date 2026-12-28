@@ -20,6 +20,11 @@ The files in `stl/` are for the 0.4 mm nozzle, except the interiors, which need 
 Also needed: M2 screws (2 truck, 4 shell-to-chassis, 2 couplers, 2 optional at the chassis
 lap), body-mount knuckle couplers, and clear sheet for glazing.
 
+## Assembled cars, for sharing
+`stl/A_assembled.stl` and `stl/B_assembled.stl` (`part="display"`) are whole cars fused into one solid each: detailed
+shell, chassis, interior, trucks and wheels. They are for viewing, not for printing a running model: nothing
+comes apart, the wheels do not turn, and the interior would need supports that cannot be removed.
+
 ## Paper-sided version
 `paper_shell` (or `paper_shell_front` + `paper_shell_rear`) replaces the detailed shell: the same
 outline and mounts, but with smooth, closed sides and cab front for printed paper, which is glued on.

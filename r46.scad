@@ -8,7 +8,7 @@
 // Seen from outside at y<0 the cab is on the left; at y>0 it is on the right.
 
 /* [What to render] */
-part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, interior, interior_front, interior_rear, chassis, chassis_front, chassis_rear, truck, wheels]
+part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, interior, interior_front, interior_rear, chassis, chassis_front, chassis_rear, truck, wheels, display]
 car  = "A";        // [A:A car (cab), B:B car (no cab)]
 
 /* [Printing] */
@@ -670,6 +670,21 @@ module assembly() {
     color("#987") for (k=[-1,1]) translate([k*s(wheelb)/2,0,wheel_d/2]) wheelset();
   }
 }
+// Whole car fused into one solid, for sharing and viewing. Parts overlap by a few hundredths of a
+// millimetre so that they join; the bearing cups are filled. Not meant for assembly.
+module display() translate([0,0,.8]) {
+  shell();
+  translate([0,0,.02]) chassis();
+  translate([0,0,-.01]) tray();
+  for (n=[0,1], k=[-1,1]) translate([0,0,-.1]) corner(n, k);
+  for (t=trucks) translate([s(t),0,.03]) rotate(t<L/2 ? 0 : 180) {
+    truck();
+    for (i=[-1,1]) translate([i*s(wheelb)/2,0,wheel_d/2]) {
+      wheelset();
+      for (k=[-1,1]) translate([0,k*12.4,0]) rotate([90,0,0]) cylinder(d=2.8, h=1.6, center=true);
+    }
+  }
+}
 module diag() rotate(plate_angle) translate([-s(L)/2,0,0]) children();
 if (part=="assembly")           assembly();
 else if (part=="shell")         diag() translate([0,0,-s(z_sill)]) shell();
@@ -688,6 +703,7 @@ else if (part=="chassis_front") rotate([180,0,0]) translate([0,0,-s(z_floor)]) c
 else if (part=="chassis_rear")  rotate([180,0,0]) translate([0,0,-s(z_floor)]) chassis_half(false);
 else if (part=="truck")         truck();
 else if (part=="wheels")        wheels();
+else if (part=="display")       display();
 // interference checks: each should come out empty
 else if (part=="check_chassis") intersection() { shell(); translate([0,0,-.02]) chassis(); }
 else if (part=="check_insert")  intersection() { shell(); translate([0,0,-3]) chassis(); }
