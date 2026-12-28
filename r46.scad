@@ -8,7 +8,7 @@
 // Seen from outside at y<0 the cab is on the left; at y>0 it is on the right.
 
 /* [What to render] */
-part = "assembly"; // [assembly, shell, shell_front, shell_rear, chassis, chassis_front, chassis_rear, truck, wheels]
+part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, chassis, chassis_front, chassis_rear, truck, wheels]
 car  = "A";        // [A:A car (cab), B:B car (no cab)]
 
 /* [Printing] */
@@ -158,9 +158,10 @@ module side_trim() {
     body(relief);
     for (x=[x_joint, L-x_joint]) translate([s(x)-line/2, -50, 0]) cube([line,100,100]);
   }
-  // door thresholds: these are what make the car 10 ft wide
-  for (d=doors, k=[-1,1]) translate([s(d), k*(s(sill_w)-.8), s(z_floor)-.4]) cube([s(door_w+5), 1.6, .8], center=true);
 }
+// door thresholds: these are what make the car 10 ft wide
+module thresholds()
+  for (d=doors, k=[-1,1]) translate([s(d), k*(s(sill_w)-.8), s(z_floor)-.4]) cube([s(door_w+5), 1.6, .8], center=true);
 // Platform on the anticlimber: bowed front, three flanges, lower pads at the sides.
 module step_2d(in=0) intersection() {
   translate([s(60)+in,0]) circle(s(60), $fn=240);
@@ -224,9 +225,10 @@ module end_cuts(end) {
       on_end(end) translate([k*s(y),s(66.3)]) circle(d=1);
     }
   }
-  // raised centre of the apron, clears the coupler
-  on_end(end, 2+s(26)) polygon([[-s(47),0],[-s(47),s(35)],[-s(43.6),s(z_apron)],[s(43.6),s(z_apron)],[s(47),s(35)],[s(47),0]]);
 }
+// raised centre of the apron, clears the coupler
+module apron_cut(end)
+  on_end(end, 2+s(26)) polygon([[-s(47),0],[-s(47),s(35)],[-s(43.6),s(z_apron)],[s(43.6),s(z_apron)],[s(47),s(35)],[s(47),0]]);
 // Blind-end storm door, set back behind its jambs
 module back(end, d) translate([end==0 ? d : -d, 0, 0]) children();
 module rear_door(end) difference() {
@@ -250,13 +252,40 @@ module grille(x, k) difference() {
     for (i=[-3:3]) translate([s(x+i*3.5),k*s(37),s(140)]) cube([line,s(20),12], center=true);
   }
 }
+// Seats for the chassis and its screws, inside the shell
+module mounts() {
+  intersection() {                                           // ledges the chassis seats against
+    difference() { body(-wall+.2, 20); body(-wall-.9, 20); }
+    for (w=wins) translate([s(w), 0, s(z_floor)+.6]) cube([s(58), 60, 1.2], center=true);
+  }
+  intersection() {                                           // screw blocks inside each end
+    body(-wall+.2, 20);
+    for (x=[0, s(L)-13], y=[-30,9]) translate([x, y, s(z_floor)]) cube([13, 21, 3.5]);   // open behind the storm door
+  }
+}
+module screw_holes()
+  for (x=[x_scr, s(L)-x_scr], k=[-1,1]) translate([x, k*11, s(z_floor)-e]) cylinder(d=screw_pilot, h=5);
+
+// Plain shell for printed paper sides and front (paper/decals.py): same envelope and
+// mounts, smooth and closed, with only the end platforms and door thresholds.
+module paper_shell() difference() {
+  union() {
+    difference() {
+      union() { body(); thresholds(); for (n=[0,1]) platform(n); }
+      body(-wall, 20);
+      for (n=[0,1]) apron_cut(n);
+    }
+    mounts();
+  }
+  screw_holes();
+}
 module shell() difference() {
   union() {
     difference() {
-      union() { body(); side_trim(); for (n=[0,1]) end_trim(n); }
+      union() { body(); side_trim(); thresholds(); for (n=[0,1]) end_trim(n); }
       body(-wall, 20);                                       // hollow
       both_sides() sides_open_2d();                          // doors and windows
-      for (n=[0,1]) { end_cuts(n); if (!is_cab(n)) on_end(n) rdoor_2d(); }
+      for (n=[0,1]) { end_cuts(n); apron_cut(n); if (!is_cab(n)) on_end(n) rdoor_2d(); }
       for (x=[x_joint+15.5, L-x_joint-15.5], k=[-1,1]) grille(x, k);
     }
     for (n=[0,1]) if (!is_cab(n)) rear_door(n);
@@ -281,23 +310,15 @@ module shell() difference() {
         translate([-20, sign ? s(104.5) : s(z_bar)-.35]) square([40, sign ? 20 : .7]);
       }
     }
-    // ledges the chassis seats against
-    intersection() {
-      difference() { body(-wall+.2, 20); body(-wall-.9, 20); }
-      for (w=wins) translate([s(w), 0, s(z_floor)+.6]) cube([s(58), 60, 1.2], center=true);
-    }
-    // screw blocks inside each end
-    intersection() {
-      body(-wall+.2, 20);
-      for (x=[0, s(L)-13], y=[-30,9]) translate([x, y, s(z_floor)]) cube([13, 21, 3.5]);   // open behind the storm door
-    }
+    mounts();
   }
-  for (x=[x_scr, s(L)-x_scr], k=[-1,1]) translate([x, k*11, s(z_floor)-e]) cylinder(d=screw_pilot, h=5);
+  screw_holes();
 }
 
 module side_of(front, x) translate([front ? x-500 : x, -50, -50]) cube([500,100,150]);
+// halves of the shell passed as child
 module shell_front() union() {
-  intersection() { shell(); side_of(true, s(x_split)); }
+  intersection() { children(); side_of(true, s(x_split)); }
   // internal collar aligns and glues the halves
   intersection() {
     difference() {
@@ -310,7 +331,7 @@ module shell_front() union() {
     translate([s(x_split)-5, -50, s(z_floor)+.3]) cube([10, 100, 100]);
   }
 }
-module shell_rear() intersection() { shell(); side_of(false, s(x_split)); }
+module shell_rear() intersection() { children(); side_of(false, s(x_split)); }
 
 // ================= Chassis =================
 module ubox(x, w, y0, y1, zb, n=0) difference() {
@@ -429,8 +450,11 @@ module assembly() {
 module diag() rotate(plate_angle) translate([-s(L)/2,0,0]) children();
 if (part=="assembly")           assembly();
 else if (part=="shell")         diag() translate([0,0,-s(z_sill)]) shell();
-else if (part=="shell_front")   translate([0,0,-s(z_sill)]) shell_front();
-else if (part=="shell_rear")    translate([-s(x_split),0,-s(z_sill)]) shell_rear();
+else if (part=="shell_front")   translate([0,0,-s(z_sill)]) shell_front() shell();
+else if (part=="shell_rear")    translate([-s(x_split),0,-s(z_sill)]) shell_rear() shell();
+else if (part=="paper_shell")       diag() translate([0,0,-s(z_sill)]) paper_shell();
+else if (part=="paper_shell_front") translate([0,0,-s(z_sill)]) shell_front() paper_shell();
+else if (part=="paper_shell_rear")  translate([-s(x_split),0,-s(z_sill)]) shell_rear() paper_shell();
 // chassis parts are turned over: flat floor on the bed
 else if (part=="chassis")       diag() rotate([180,0,0]) translate([0,0,-s(z_floor)]) chassis();
 else if (part=="chassis_front") rotate([180,0,0]) translate([0,0,-s(z_floor)]) chassis_half(true);
@@ -440,7 +464,7 @@ else if (part=="wheels")        wheels();
 // interference checks: each should come out empty
 else if (part=="check_chassis") intersection() { shell(); translate([0,0,-.02]) chassis(); }
 else if (part=="check_insert")  intersection() { shell(); translate([0,0,-3]) chassis(); }
-else if (part=="check_joint")   intersection() { shell_front(); translate([.02,0,0]) shell_rear(); }
+else if (part=="check_joint")   intersection() { shell_front() shell(); translate([.02,0,0]) shell_rear() shell(); }
 else if (part=="check_lap")     intersection() { chassis_half(true); translate([.02,0,0]) chassis_half(false); }
 else if (part=="check_swing")   intersection() {
   union() { translate([0,0,.02]) chassis(); shell(); }

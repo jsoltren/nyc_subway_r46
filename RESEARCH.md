@@ -70,6 +70,27 @@ Smooth stainless with no center hatch. The AC shows only as one near-square louv
 roof shoulder, just behind each bonnet: about 26" x 18", four per car. The first model's center hatch
 and lengthwise roof ribs were wrong. The far-side grilles are inferred: every photographed shoulder has one.
 
+## Car numbers and the 6195 set
+Numbers from the 1990-92 overhaul, still in use in 1992 [3]: 5482-6205 run in 4-car A-B-B-A sets,
+6206-6207 is an A-B pair, 6208-6258 (even only) are A-A pairs. Even numbers have cabs (A), odd numbers
+are blind (B); the datasheet [4] says the same. The lowest number of a set divides by 2 but not by 4.
+- 6195 is therefore a B car, in the set **6194 (A) - 6195 (B) - 6197 (B) - 6196 (A)**. The odd-looking order
+  is right: the numbers follow the cars' types, so the last car is 6196, not 6197.
+- Photos agree: cabs on 5684, 5710, 6144; blind ends on 6153 and 6207.
+
+## Paper sides and front
+- Markings follow the 2021 paper model (MTA roundel, flag), at the maker's request. They are later than
+  the 1992 numbering: the roundel dates from the mid 1990s, the flags from after 2001.
+- Positions come from `r46.scad` and the table above, not from the 2021 sheets, whose doors are about
+  6% further apart (roughly 231" against 218.25").
+- Everything is unrolled along the shell surface. The front paper wraps the tight corner and meets the
+  side paper 3" behind it. The body narrows upward, so that seam leans; the side papers are 0.37 mm
+  longer per end at the top than the bottom.
+- Second number plate (835" from the No. 1 anticlimber) and flag position are approximate (M).
+- Checked against sliced STLs at three heights: paper lengths match the shell surface within 0.03 mm,
+  before paper thickness. Slots match the thresholds within 0.1" (0.03 mm). Not checked: a real print and glue-up.
+- The plain shells pass the same chassis, insertion and joint checks as the detailed ones.
+
 ## Guesses and simplifications (G)
 - Underfloor equipment is representative; truck sideframes are generic, not the Buckeye casting.
 - Rib count and pitch are adjusted for printability (4 per group).
@@ -89,7 +110,7 @@ Neither has been tried in the printed truck.
 | Wheelsets | 33" HO, 25.8 mm pinpoint axles |
 | Screws | M2 |
 
-Checked in software: all 11 STLs are closed meshes and fit a 256 mm bed; assembled length and width match
+Checked in software: all 11 detailed-model STLs are closed meshes and fit a 256 mm bed; assembled length and width match
 the datasheet, height is 0.35 mm over because of the raised bonnet joint band; no collisions between
 shell, chassis and trucks (trucks at 0 and +/-12 degrees), for A and B cars.
 Not checked: slicing, printing, wheelset fit, coupler height, minimum curve radius.

@@ -19,6 +19,21 @@ The files in `stl/` are for the 0.4 mm nozzle. A shell takes about 30 s to expor
 Also needed: M2 screws (2 truck, 4 shell-to-chassis, 2 couplers, 2 optional at the chassis
 lap), body-mount knuckle couplers, and clear sheet for glazing.
 
+## Paper-sided version
+`paper_shell` (or `paper_shell_front` + `paper_shell_rear`) replaces the detailed shell: the same
+outline and mounts, but smooth and closed, with only the end platforms and door thresholds. The
+sides and cab front are printed on paper and glued on; the roof and blind ends stay bare plastic.
+
+`paper/R46_decals_6194.pdf` is a complete A-B-B-A set, **6194-6195-6197-6196**, on two US Letter
+landscape sheets. Print at 100% and check the ruler on the sheet. Cut on the magenta lines, cut the
+slots for the thresholds, glue the sides first and then the front. For another set:
+
+    python3 paper/decals.py 5482      # needs pycairo; writes paper/R46_decals_5482.pdf
+
+The route (R, Broadway Local) comes from the 2019-2021 sheets: `lcd_R_broadway_local.png` for the
+sides, and the letter in `front()` for the cab. One set needs 2 A shells and 2 B shells.
+The rear halves of A and B are the same part.
+
 ## Wheels
 **To run it:** buy 4 metal HO 33" wheelsets per car, with RP-25 code 110 wheels and pinpoint
 axles about 1.015" (25.8 mm) long. Kadee #520 is one candidate (a retailer lists its axle at
