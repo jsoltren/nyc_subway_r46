@@ -1,32 +1,49 @@
 # NYC Subway R46, HO scale (1:87.1)
 
-`r46.scad` is the parametric source. Set `part`, `car` ("A" cab / "B" no cab), `route`
-and `car_number` in the Customizer, or:
+`r46.scad` is the parametric source. Set `part`, `car` ("A" cab / "B" no cab) and `nozzle`
+(0.4 or 0.2) in the Customizer, or:
 
-    openscad -o out.stl -D 'part="shell_front"' -D 'car="A"' -D 'route="F"' -D 'car_number="5732"' r46.scad
+    openscad -o out.stl -D 'part="shell"' -D 'car="A"' -D 'nozzle=0.2' r46.scad
+
+The files in `stl/` are for the 0.4 mm nozzle. A shell takes about 30 s to export.
 
 ## Parts for one car
 | Part | Qty | Size (mm) |
 |---|---|---|
-| `shell` | 1 | 261 x 35 x 32 |
-| or `shell_front` + `shell_rear` | 1 each | 122 and 145 long |
-| `chassis` (or `chassis_front` + `chassis_rear`) | 1 | 257 long |
+| `shell` | 1 | 261 long, turned 45 degrees: 200 x 200 on the bed |
+| or `shell_front` + `shell_rear` | 1 each | 124 and 142 long, glued at an internal collar |
+| `chassis` (or `chassis_front` + `chassis_rear`) | 1 | 257 long, also turned 45 degrees |
 | `truck` | 2 | 31 x 33 |
+| `wheels` (optional, display only) | 2 | 4 wheels and 2 sleeves each |
 
-Also needed: 4 metal 33" HO wheelsets with 25.8 mm (1.015") pinpoint axles, M2 screws
-(2 truck, 4 shell-to-chassis, 2 couplers, 2 optional at the chassis lap), body-mount
-knuckle couplers, and clear sheet for glazing.
+Also needed: M2 screws (2 truck, 4 shell-to-chassis, 2 couplers, 2 optional at the chassis
+lap), body-mount knuckle couplers, and clear sheet for glazing.
 
-## Printing
-- Resin suits the shell best: trim is 0.28 mm high and 0.4 mm wide. On FDM use a 0.2-0.25 mm
-  nozzle; with 0.4 mm, try `relief=0.4` and `line=0.5`.
-- Shell and truck need supports. The chassis prints flat, floor side down.
-- Print one truck first and check that the wheelsets spin freely. Adjust `axle_len` if not.
-- Avoid brittle resin for trucks: the sideframes must flex for the axles to go in.
+## Wheels
+**To run it:** buy 4 metal HO 33" wheelsets per car, with RP-25 code 110 wheels and pinpoint
+axles about 1.015" (25.8 mm) long. Kadee #520 is one candidate (a retailer lists its axle at
+1.018"). InterMountain lists 1.006", which will be looser. Spread the sideframes gently and snap
+the axles into the cups. If your axles differ, set `axle_len` to the measured length.
+33" is 0.3 mm smaller than the real car's roughly 34" wheels.
+
+**For a shelf model:** print `wheels`. The axles are 1.75 mm filament: cut 4 pieces 25.6 mm long
+and sharpen both ends to a point. Slide on wheel, sleeve, wheel, flanges inward against the
+sleeve, which sets the gauge. FDM flanges are too rough to run well.
+
+## Printing (Bambu X1C)
+- The one-piece shell fits the 256 mm bed diagonally, so there is no joint to hide. Do not let
+  auto-arrange turn it.
+- Shell: print upright on its skirt with tree supports. The ceiling, the end platforms and the
+  storm door openings need them; the side window tops are 17 mm bridges.
+- 0.4 mm nozzle: 0.12 mm layers, 3 walls, Arachne wall generator. Trim is 0.45 mm wide, 0.35 high.
+- 0.2 mm nozzle: re-export with `nozzle=0.2` for finer trim (0.25 wide, 0.22 high), 0.08-0.10 layers.
+- Chassis prints flat, floor side down, no supports. Trucks need supports under the bolster.
+- ABS shrinks more and may warp on the long diagonal: add a brim, or print the halves.
+  Print shell and chassis in the same material so they shrink together.
+- Print one truck first, then `shell_front`, before committing to a full shell.
 
 ## Accuracy
-- Published: length, height, width over sills, side door width, platform (floor) height.
-- Unverified: 54 ft truck centres, 6'10" wheelbase.
-- Scaled from photos: door spacing, windows, front layout, body taper, roof, ribs.
-- Guesswork or simplified: underfloor equipment, truck detail, B car door positions, non-cab ends.
-- Left out: safety chains, hoses and wipers. Brackets are there, so add them in wire.
+Main dimensions are from an NYCT datasheet; other detail is measured from photos. See RESEARCH.md.
+- Generic or guessed: truck sideframes, underfloor equipment, depth of the end door recess.
+- Left smooth for decals: route sign, destination signs, car numbers, MTA roundel.
+- Left out: safety chains, spring hoses, wipers, tread-plate texture. Brackets are there.
