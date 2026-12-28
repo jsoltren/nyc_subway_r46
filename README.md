@@ -5,7 +5,7 @@
 
     openscad -o out.stl -D 'part="shell"' -D 'car="A"' -D 'nozzle=0.2' r46.scad
 
-The files in `stl/` are for the 0.4 mm nozzle. A shell takes about 30 s to export.
+The files in `stl/` are for the 0.4 mm nozzle, except the interiors, which need the 0.2. A shell takes about 30 s to export.
 
 ## Parts for one car
 | Part | Qty | Size (mm) |
@@ -14,6 +14,7 @@ The files in `stl/` are for the 0.4 mm nozzle. A shell takes about 30 s to expor
 | or `shell_front` + `shell_rear` | 1 each | 124 and 142 long, glued at an internal collar |
 | `chassis` (or `chassis_front` + `chassis_rear`) | 1 | 257 long, also turned 45 degrees |
 | `truck` | 2 | 31 x 33 |
+| `interior` (or `interior_front` + `interior_rear`), optional | 1 | 253 long, also turned 45 degrees |
 | `wheels` (optional, display only) | 2 | 4 wheels and 2 sleeves each |
 
 Also needed: M2 screws (2 truck, 4 shell-to-chassis, 2 couplers, 2 optional at the chassis
@@ -33,6 +34,23 @@ slots for the thresholds, glue the sides first and then the front. For another s
 The route (R, Broadway Local) comes from the 2019-2021 sheets: `lcd_R_broadway_local.png` for the
 sides, and the letter in `front()` for the cab. One set needs 2 A shells and 2 B shells.
 The rear halves of A and B are the same part.
+
+## Interior
+`interior` is a tray with all the seats, windscreens, the cab bulkhead with its door, and the
+operator's seat. The A car has 70 seats and the B car 76, as on the real cars. It fits the detailed
+shell and the existing chassis; neither had to change. (Behind the closed paper shell it would not be seen.)
+
+The four small loose parts on the same plate stand above the shell's screw blocks, which could not get
+past them if they were part of the tray: the two cab desks (A car) or two end seats (B car), and at
+the No. 2 end one pair of seats and the equipment locker.
+1. Glue the corner parts on top of the screw blocks inside the shell, straight sides against the car
+   side. Facing forward from the No. 1 end, the desk with two knobs goes on the right (operator's side).
+   At the No. 2 end the locker goes on the left, above its foot on the tray, and the seats on the right.
+2. Set the tray on the chassis (glue or double-sided tape) and lower the shell over it.
+
+Print with the 0.2 mm nozzle, 0.10 mm layers, flat on the floor side, no supports. Use shell-to-chassis
+screws no longer than M2 x 4 and truck screws no longer than M2 x 8, so they do not reach the seats or lift the
+tray. The eight small holes along the aisle take 0.5 mm wire for the stanchions.
 
 ## Wheels
 **To run it:** buy 4 metal HO 33" wheelsets per car, with RP-25 code 110 wheels and pinpoint
@@ -59,6 +77,6 @@ sleeve, which sets the gauge. FDM flanges are too rough to run well.
 
 ## Accuracy
 Main dimensions are from an NYCT datasheet; other detail is measured from photos. See RESEARCH.md.
-- Generic or guessed: truck sideframes, underfloor equipment, depth of the end door recess.
+- Generic or guessed: cab interior, truck sideframes, underfloor equipment, depth of the end door recess.
 - Left smooth for decals: route sign, destination signs, car numbers, MTA roundel.
 - Left out: safety chains, spring hoses, wipers, tread-plate texture. Brackets are there.

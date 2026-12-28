@@ -8,7 +8,7 @@
 // Seen from outside at y<0 the cab is on the left; at y>0 it is on the right.
 
 /* [What to render] */
-part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, chassis, chassis_front, chassis_rear, truck, wheels]
+part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, interior, interior_front, interior_rear, chassis, chassis_front, chassis_rear, truck, wheels]
 car  = "A";        // [A:A car (cab), B:B car (no cab)]
 
 /* [Printing] */
@@ -383,6 +383,120 @@ module chassis_half(front) difference() {
   for (k=[-1,1]) translate([s(xl), k*3.8, z_cb-8]) cylinder(d=front?screw_pilot:screw_clear, h=20);
 }
 
+// ================= Interior =================
+// Drop-in tray: seats, windscreens, cab and bulkhead on a thin floor. It sits on the chassis
+// and the shell goes over it. The shell's screw blocks come down past the ends, so whatever
+// stands above them is a separate corner piece, glued on top of its block.
+// Made for the 0.2 mm nozzle: nothing is thinner than 0.3 mm.
+// Seat layout [N]: NYCT Operations Planning. A car 70 seats, B car 76 [D].
+// Heights h are inches above the floor; d is inches in from the outside of the tray.
+yw   = 14.4;                         // half width of the tray, mm: clears the shell's ledges and collar
+i_fl = .5;                           // floor, mm
+seat_w = 17;  seat_div = .3;         // seat pitch, inches; raised divider, mm
+scr  = .5;                           // windscreen thickness, mm
+pair_w = 35;                         // crosswise pair, tray edge to aisle, inches
+x_blk = door1-25-scr*scale_ratio/25.4-2*seat_w;             // cab bulkhead, passenger side
+module at_floor(x=0) translate([s(x), 0, s(z_floor)]) children();
+module sides(k) scale([1,k,1]) children();
+// Seat in section, depth out from the back. The 45 degree underside prints without supports.
+function seat_p(r) = [[0,0],[0,33],[4.2-r,33],[6.4-r,17.6-r],[20.5,18-r],[21.5,17-r],[21.5,14.5],[7,0]] * s(1);
+module seats(n, w) {
+  linear_extrude(s(w)) polygon(seat_p(.8));
+  for (i=[0:n]) translate([0,0,i*(s(w)-seat_div)/n]) linear_extrude(seat_div) polygon(seat_p(0));
+}
+module bench(x, n, k, w=seat_w) at_floor(x) sides(k) translate([0,yw,0]) rotate([90,0,90]) scale([-1,1,1]) seats(n, n*w);
+module pair(x, dir, k) at_floor(x) sides(k) translate([0,yw,0]) rotate([90,0,0]) scale([dir,1,1]) seats(2, pair_w);
+module windscreen(x, k) at_floor() sides(k) translate([s(x)-scr/2, yw, 0]) rotate([90,0,90]) linear_extrude(scr)
+  scale([-1,1]) polygon([[0,0],[9,0],[22,13],[22,45],[20.5,46.5],[0,46.5]] * s(1));
+module lining(x0, x1) at_floor(x0) for (k=[-1,1]) sides(k) translate([0,yw-.6,0]) cube([s(x1-x0), .6, s(36)]);
+module cab() {
+  bx = x_blk-2.3;
+  intersection() {                                           // bulkhead with a centre door
+    body(-wall-.3, 20);
+    difference() {
+      union() {
+        at_floor(bx) translate([0,-15.1,0]) cube([s(2.3), 30.2, 40]);
+        at_floor(bx) rotate([90,0,90]) translate([0,0,-.25]) linear_extrude(s(2.3)+.5) {
+          intersection() { ring(.3) translate([0,s(39)]) rrect(s(28), s(77), s(2)); translate([-20,0]) square(40); }
+          for (k=[-1,1]) translate([k*s(32),s(60)]) ring(.3) rrect(s(22), s(28), .1);         // card frames
+        }
+      }
+      at_floor(bx) rotate([90,0,90]) translate([0,s(58),-1]) linear_extrude(4) rrect(s(15), s(30), s(3));
+    }
+  }
+  intersection() {                                           // desks under the windshields: corner pieces
+    body(-wall-.5, 20);
+    for (k=[-1,1]) at_floor() sides(k) translate([0,yw,0]) rotate([90,0,0]) linear_extrude(s(35))
+      polygon([[20,0],[41,0],[41,31],[44,34],[44,36],[20,36]] * s(1));
+  }
+  at_floor() {                                               // operator's side, y>0: controls and seat
+    for (y=[24,42]) translate([s(38), s(y), s(35)]) cylinder(d=1, h=1.1);
+    translate([s(62), s(34), 0]) {
+      cylinder(d=s(9), h=s(5)); cylinder(d1=s(5), d2=s(14), h=s(15.2), $fn=24);
+      translate([-s(7.5),-s(7.5),s(15)]) cube([s(15),s(15),s(3)]);
+      translate([s(5),-s(7.5),s(15)]) cube([s(2.5),s(15),s(22)]);
+    }
+  }
+}
+x_end = 13.25; h_blk = 3.5;           // reach of the shell's screw blocks from each end, and their height, mm
+module end_zone(n, x=x_end) translate([n==0 ? -5 : s(L)-x, -50, 0]) cube([x+5, 100, 100]);
+// clearance round the screw blocks and the recessed doors, holes over the coupler screws
+module interior_cuts() at_floor() {
+  for (n=[0,1], k=[-1,1]) translate([n==0?-1:s(L)-x_end, k>0?8.75:-28.75, -1]) cube([x_end+1, 20, 5]);
+  for (n=[0,1]) if (!is_cab(n)) translate([n==0?-1:s(L)-5.4, -5.8, -1]) cube([6.4, 11.6, 5]);
+  for (x=[9, s(L)-9]) translate([x,0,-1]) cylinder(d=2.6, h=3);
+  for (x=concat([doors[0]-29, doors[3]+29], [for (i=[0:2]) each [doors[i]+48, doors[i+1]-48]]))
+    translate([s(x),0,-1]) cylinder(d=.65, h=3);              // 8 centre stanchions: 0.5 mm wire
+}
+// Everything that stands on the floor, before it is divided into tray and corner pieces
+module furniture() {
+  e0 = 25; e1 = 25+scr*scale_ratio/25.4;                      // door edge; far face of the windscreen
+  x_lock = L-44;                                             // equipment locker
+  if (car=="A") cab();
+  intersection() {
+    body(-wall-1.25, 20);
+    union() {
+      for (i=[0:3], k=[-1,1]) { windscreen(doors[i]-(e0+e1)/2, k); windscreen(doors[i]+(e0+e1)/2, k); }
+      lining(20, doors[0]-e0); lining(doors[3]+e0, L-20);
+      for (i=[0:2]) lining(doors[i]+e0, doors[i+1]-e0);
+      for (i=[0:2], k=[-1,1]) {                               // each bay: 3 along the side, 2+2 back to back, 3
+        bench(doors[i]+e1, 3, k); bench(doors[i+1]-e1-3*seat_w, 3, k);
+        for (dir=[-1,1]) pair(wins[i], dir, k);
+      }
+      for (k=[-1,1]) {
+        bench(doors[3]+e1, 2, k, 15.4);                      // a little narrow, to clear the screw blocks
+        if (car=="A") bench(x_blk, 2, k);
+        else { bench(doors[0]-e1-3*seat_w, 3, k); pair(23, 1, k); }
+      }
+      // No. 2 end: a pair against the end wall, and an equipment locker across from it
+      pair(L-21.5, -1, 1);
+      at_floor(x_lock) translate([0,-yw,0]) cube([s(L-21.5-x_lock), s(34), s(80)]);
+    }
+  }
+}
+module tray() difference() {
+  union() {
+    difference() { furniture(); for (n=[0,1]) end_zone(n); }
+    intersection() {
+      body(-wall-.3, 20);
+      at_floor() {
+        translate([0,-yw,0]) cube([s(L), 2*yw, i_fl]);
+        translate([s(L-44), -8.7, 0]) cube([s(22.5), 8.7-yw+s(34), h_blk-.05]);     // foot of the locker
+      }
+    }
+  }
+  interior_cuts();
+}
+// Corner piece at end n, side k, in place on its screw block
+module corner(n, k) intersection() {
+  furniture(); end_zone(n, x_end-.1);
+  translate([-10, k>0 ? 0 : -50, s(z_floor)+h_blk+.05]) cube([s(L)+20, 50, 100]);
+}
+// the same, laid flat next to the tray at x (mm)
+module corner_flat(n, k, x) translate([x-(n==0 ? 0 : s(L)-x_end), k*14, -h_blk-.05]) corner(n, k);
+module interior() { tray(); for (n=[0,1], k=[-1,1]) corner(n, k); }
+module interior_plate(ends=[0,1], x=s(L)/2) { tray(); for (n=ends, k=[-1,1]) corner_flat(n, k, x+(n==0?-16:3)); }
+
 // ================= Truck =================
 // Outside-frame truck for pinpoint wheelsets. Origin: pivot at rail level.
 module truck() {
@@ -442,6 +556,7 @@ module wheels() {
 module assembly() {
   color("silver") shell();
   color("#444") chassis();
+  color("orange") interior();
   for (t=trucks) translate([s(t),0,0]) {
     color("#333") truck();
     color("#987") for (k=[-1,1]) translate([k*s(wheelb)/2,0,wheel_d/2]) wheelset();
@@ -455,6 +570,10 @@ else if (part=="shell_rear")    translate([-s(x_split),0,-s(z_sill)]) shell_rear
 else if (part=="paper_shell")       diag() translate([0,0,-s(z_sill)]) paper_shell();
 else if (part=="paper_shell_front") translate([0,0,-s(z_sill)]) shell_front() paper_shell();
 else if (part=="paper_shell_rear")  translate([-s(x_split),0,-s(z_sill)]) shell_rear() paper_shell();
+else if (part=="interior")       diag() translate([0,0,-s(z_floor)]) interior_plate();
+// interior halves meet in the middle of the second doorway
+else if (part=="interior_front") translate([0,0,-s(z_floor)]) { intersection() { tray(); side_of(true, s(doors[1])); } for (k=[-1,1]) corner_flat(0, k, 50); }
+else if (part=="interior_rear")  translate([-s(doors[1]),0,-s(z_floor)]) { intersection() { tray(); side_of(false, s(doors[1])); } for (k=[-1,1]) corner_flat(1, k, 180); }
 // chassis parts are turned over: flat floor on the bed
 else if (part=="chassis")       diag() rotate([180,0,0]) translate([0,0,-s(z_floor)]) chassis();
 else if (part=="chassis_front") rotate([180,0,0]) translate([0,0,-s(z_floor)]) chassis_half(true);
@@ -465,6 +584,14 @@ else if (part=="wheels")        wheels();
 else if (part=="check_chassis") intersection() { shell(); translate([0,0,-.02]) chassis(); }
 else if (part=="check_insert")  intersection() { shell(); translate([0,0,-3]) chassis(); }
 else if (part=="check_joint")   intersection() { shell_front() shell(); translate([.02,0,0]) shell_rear() shell(); }
+// interior in place; then the shell on its way down over the tray, with the corner pieces already in it
+else if (part=="check_interior") {
+  intersection() { union() { shell(); shell_front() shell(); chassis(); } translate([0,0,.02]) interior(); }
+  for (z=[.5,1,2,3,4,5,7,9,11,13,16,19,22,25,28]) intersection() {
+    union() { shell(); shell_front() shell(); for (n=[0,1], k=[-1,1]) translate([0,0,.02]) corner(n, k); }
+    translate([0,0,-z]) tray();
+  }
+}
 else if (part=="check_lap")     intersection() { chassis_half(true); translate([.02,0,0]) chassis_half(false); }
 else if (part=="check_swing")   intersection() {
   union() { translate([0,0,.02]) chassis(); shell(); }

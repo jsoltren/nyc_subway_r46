@@ -91,6 +91,36 @@ are blind (B); the datasheet [4] says the same. The lowest number of a set divid
   before paper thickness. Slots match the thresholds within 0.1" (0.03 mm). Not checked: a real print and glue-up.
 - The plain shells pass the same chassis, insertion and joint checks as the detailed ones.
 
+## Interior
+**Layout (D):** NYCT Operations Planning published a gridded floor plan of the 75' car [7]. From the No. 2 end:
+locker on one side with a crosswise pair opposite, 2 seats each side, door; then three bays, each side
+having 3 along the wall, 2+2 crosswise back to back, 3 along the wall; 2 seats each side; full-width cab.
+- That counts to 60 + 8 + 2 = **70** seats, the datasheet's A car figure. The plan's 8 center stanchions also
+  match the datasheet. The plan is schematic lengthwise, so seats are placed from the real door positions.
+- **B car, 76 seats:** no plan found. At the No. 1 end, 3 along the wall plus a pair against the end wall, on each
+  side, gives exactly the 6 extra seats. Photo [q] shows that arrangement, and [r] (car 5839) shows pairs on
+  both sides of an end door.
+- **Cab (M, G):** full width [8]; the exterior photos show cab windows on both sides. Bulkhead is wood grain with
+  the car number [s]. Its position (about 5' 7" behind the body end) is what two seats leave behind door 1.
+  Center door, card frames, desks and operator's seat are simplified guesses: no cab photo was found.
+- **Seats (M) [n] [o] [p]:** fiberglass buckets with raised dividers, wood-grain windscreens with a rounded lower corner.
+- **Colors, for painting:** orange and yellow seats with beige edges, beige walls, dark wood-grain windscreens and
+  bulkhead, dark speckled floor, stainless poles.
+
+| Simplification | Why |
+|---|---|
+| Tray is only 98.8" wide | clears the shell's 1.3 mm walls, ledges and collar; the aisle is narrower than on the real car |
+| Seat pitch 17", 15.4" at the No. 2 end | keeps the benches clear of the screw blocks |
+| Seats have solid 45 degree bases; the real ones are cantilevered | prints without supports |
+| Floor is 0.5 mm (1.7") high | the tray lies on the chassis floor |
+| Overhead rails, lights, ads and seat-end poles left out | too thin, or not visible |
+
+Checked in software, A and B cars: tray and corner pieces against shell, shell halves and chassis when assembled,
+and the shell lowered over the tray in 15 steps: no contact. Two controls (tray widened to 14.8 mm half width;
+corner pieces lowered into the blocks) were both reported as collisions. All six STLs are closed, with five
+separate solids per car (three per half). No underside is flatter than 45 degrees except small lips of about 1 mm
+and the 4 mm top of the bulkhead window. Not checked: a real print.
+
 ## Guesses and simplifications (G)
 - Underfloor equipment is representative; truck sideframes are generic, not the Buckeye casting.
 - Rib count and pitch are adjusted for printability (4 per group).
@@ -116,7 +146,7 @@ shell, chassis and trucks (trucks at 0 and +/-12 degrees), for A and B cars.
 Not checked: slicing, printing, wheelset fit, coupler height, minimum curve radius.
 
 Rerun the collision checks with `part="check_chassis"`, `check_insert`, `check_joint`,
-`check_lap` and `check_swing`: each should report an empty object. As a control,
+`check_lap`, `check_swing` and `check_interior` (about 2 minutes): each should report an empty object. As a control,
 `check_chassis` with `clr=-0.1` must not be empty. Do not check by importing the STLs back into
 OpenSCAD 2021.01: it rejects them, then reports "empty", which looks like a pass.
 
@@ -124,6 +154,8 @@ OpenSCAD 2021.01: it rejects them, then reports "empty", which looks like a pass
 1. Truck sideframe and underfloor layout, from a square-on side photo.
 2. Depth of the end door recess.
 3. Whether the destination sign position is the same on B cars (assumed from the datasheet drawing).
+4. Cab interior and bulkhead, from photos.
+5. B car floor plan at the No. 1 end.
 
 ## Sources
 1. https://en.wikipedia.org/wiki/R46_(New_York_City_Subway_car)
@@ -132,6 +164,9 @@ OpenSCAD 2021.01: it rejects them, then reports "empty", which looks like a pass
 4. https://www.nycsubway.org/img/cars/sheet-r46.jpg (NYCT datasheet)
 5. https://www.kadee.com/520-ho-scale-33-diameter-smooth-back-metal-code-110-wheels-freight-and-passenger
 6. https://www.intermountain-railway.com/wheels.htm
+7. https://engrxiv.org/preprint/download/3421/6136/4902 (Berkovich, Levine, Reddy, Lu, "Observed Customer Standing
+   Behaviours and Seat Preferences on Board Subway Cars in New York City", TRB 13-1693, slide 4)
+8. https://forgotten-ny.com/2018/01/r-46-subway-cars/ (seen only as a search summary)
 
 Photos are on Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:R46_(New_York_City_Subway_car).
 They are not copied here; check each file page for its license.
@@ -145,6 +180,12 @@ They are not copied here; check each file page for its license.
 - [h] `R46 W Train LCD Signage.jpg`
 - [i] `NYC Subway R46 6207.jpg`
 - [m] `Ditmars Boulevard from above 2 vc.jpg` (5606, 5607)
+- [n] `R46 6164 interior.jpg`
+- [o] `NYC subway R46 car interior August 2025.jpg`
+- [p] `From the S (Rkwy) train td 01 - R46 No. 6127.jpg`
+- [q] `DSC02992subway.jpg`
+- [r] `Empty A Train.jpg` (car 5839)
+- [s] `R46 5884 Number Plate.jpg`
 
 On nycsubway.org, linked from [3]:
 - [j] image 119450 (car 681)
