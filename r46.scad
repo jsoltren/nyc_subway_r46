@@ -232,16 +232,18 @@ module apron_cut(end)
   on_end(end, 2+s(26)) polygon([[-s(47),0],[-s(47),s(35)],[-s(43.6),s(z_apron)],[s(43.6),s(z_apron)],[s(47),s(35)],[s(47),0]]);
 // Blind-end storm door, set back behind its jambs
 module back(end, d) translate([end==0 ? d : -d, 0, 0]) children();
-module rear_door(end) difference() {
+module rear_door(end, window=true) difference() {
   intersection() {
     difference() { body(-.3); back(end, rdoor_in) body(-1, 20); }
     on_end(end) offset(.9) rdoor_2d();
     translate([-5,-50,s(z_floor)+.01]) cube([s(L)+10,100,100]);           // clear the chassis
   }
   difference() { on_end(end) rdoor_2d(); back(end, rdoor_in) body(0, 20); }
-  on_end(end, 10) storm_win_2d(end);
-  difference() {                                                          // window seal
-    on_end(end, 10) ring(line) storm_win_2d(end); back(end, rdoor_in) body(-.3, 20);
+  if (window) {
+    on_end(end, 10) storm_win_2d(end);
+    difference() {                                                        // window seal
+      on_end(end, 10) ring(line) storm_win_2d(end); back(end, rdoor_in) body(-.3, 20);
+    }
   }
 }
 // Air conditioning grilles: on the roof shoulders behind each bonnet, four per car
@@ -280,7 +282,7 @@ module paper_shell() difference() {
       for (n=[0,1]) { apron_cut(n); if (!is_cab(n)) on_end(n) rdoor_2d(); }
       grilles();
     }
-    for (n=[0,1]) if (!is_cab(n)) rear_door(n);
+    for (n=[0,1]) if (!is_cab(n)) rear_door(n, window=false);          // smooth, for a decal
     mounts();
   }
   screw_holes();
@@ -461,8 +463,9 @@ module cab_front() intersection() {
     for (y=[39.5,42]) on_upper(y, 1.8) knob();
     box([28.5,40.5], [33.7,45.7], [28,37.5]);                              // master controller
     at_floor() translate([s(33),s(41.5),s(37)]) cylinder(d=s(5.2), h=s(3.5));
-    hull() for (p=[[33,41.5,39],[31.5,46.5,43.5]]) at_floor() translate(p*s(1)) sphere(d=.55, $fn=16);
-    at_floor() translate([31.5,46.5,43.5]*s(1)) sphere(d=.8, $fn=16);
+    // its crank handle, solid down to the console so that nothing hangs in the air
+    hull() for (p=[[33,41.5,40.5],[31.5,46.5,43.5]]) at_floor() translate([s(p[0]),s(p[1]),s(30)]) cylinder(d=.5, h=s(p[2]-30), $fn=16);
+    at_floor() translate([s(31.5),s(46.5),s(30)]) cylinder(d=.8, h=s(14.5), $fn=16);
     for (y=[23.5,34]) box([20,23], [y,y+3], [37,42]);                      // signal lights, and the
     box([20,23], [28,32.5], [37,43]);                                      // speedometer between them
     // sign compartment: a flat panel, with the hand brake lever lying across it
@@ -481,15 +484,7 @@ module hand_brake() {
 }
 module cab() {
   bulkhead(); cab_front();
-  // beside the door: partition with a thicker lower panel, and a low box reaching past it to the side wall
-  intersection() {
-    body(-wall-1.25, 20);
-    union() {
-      box([49,x_blk-1], [-19.7,-18], [0,78]);
-      box([49,x_blk-1], [-19.7,-17.2], [0,37]);
-      box([45.7,x_blk-1], [-60,-17.2], [0,16]);
-    }
-  }
+  // the rest is open floor, the full width of the car
   at_floor() translate([s(61), s(35), 0]) {                  // operator's seat
     cylinder(d=s(9), h=s(5)); cylinder(d1=s(5), d2=s(14), h=s(16.2), $fn=24);
     translate([-s(8),-s(8.5),s(16)]) cube([s(16),s(17),s(3.5)]);

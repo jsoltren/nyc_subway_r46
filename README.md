@@ -24,8 +24,9 @@ lap), body-mount knuckle couplers, and clear sheet for glazing.
 `paper_shell` (or `paper_shell_front` + `paper_shell_rear`) replaces the detailed shell: the same
 outline and mounts, but with smooth, closed sides and cab front for printed paper, which is glued on.
 The roof and blind ends stay bare plastic, so they keep the air conditioning grilles and the recessed
-end doors: one on the A car, two on the B car. As on the detailed shell, those doors have an open window.
-Use supports as for the detailed shell.
+end doors: one on the A car, two on the B car. Those doors are closed and smooth, ready for a decal (not drawn yet):
+the recess is 9.3 x 23.9 mm with 0.7 mm corners. The doors need no supports: the top of the recess is a 9.3 mm bridge,
+1.2 mm deep. The ceiling and end platforms still do, as on the detailed shell.
 
 `paper/R46_decals_6194.pdf` is a complete A-B-B-A set, **6194-6195-6197-6196**, on two US Letter
 landscape sheets. Print at 100% and check the ruler on the sheet. Cut on the magenta lines, cut the
@@ -39,15 +40,16 @@ The rear halves of A and B are the same part.
 
 ## Interior
 `interior` is a tray with all the seats, windscreens, the cab bulkhead with its door, the
-operator's seat and the hand brake. The cab follows videos of the real one. The A car has 70 seats and the B car 76, as on the real cars. It fits the detailed
-shell and the existing chassis; neither had to change. (In the paper-sided shell it fits too, but only shows through the end doors.)
+operator's seat and the hand brake. The cab is open across the full width of the car, and follows videos of the real one. The A car has 70 seats and the B car 76, as on the real cars. It fits the detailed
+shell and the existing chassis; neither had to change. (It fits the paper-sided shell too, but cannot be seen there.)
 
 The four small loose parts on the same plate stand above the shell's screw blocks, which could not get
 past them if they were part of the tray: the console and the sign compartment (A car) or two end seats (B car), and at
 the No. 2 end one pair of seats and the equipment locker.
 1. Glue the corner parts on top of the screw blocks inside the shell, straight sides against the car
    side. Facing the cab front, the console goes on the right (operator's side) and the tall flat panel
-   with the brake lever on the left, each above its foot on the tray.
+   with the brake lever on the left, each above its foot on the tray. That panel is the front wall of the
+   cab beside the storm door, which closes off the route sign; it can be left out.
    At the No. 2 end the locker goes on the left, above its foot on the tray, and the seats on the right.
 2. Set the tray on the chassis (glue or double-sided tape) and lower the shell over it.
 
