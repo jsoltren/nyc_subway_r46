@@ -241,8 +241,8 @@ module rear_door(end, window=true) difference() {
   difference() { on_end(end) rdoor_2d(); back(end, rdoor_in) body(0, 20); }
   if (window) {
     on_end(end, 10) storm_win_2d(end);
-    difference() {                                                        // window seal
-      on_end(end, 10) ring(line) storm_win_2d(end); back(end, rdoor_in) body(-.3, 20);
+    difference() {                       // window seal: cut whole, as a ring would leave a zero-thickness fin against the window
+      on_end(end, 10) offset(line) storm_win_2d(end); back(end, rdoor_in) body(-.3, 20);
     }
   }
 }
@@ -617,7 +617,7 @@ module truck() {
           out(i*w-6.5, i*w+6.5, 9.5, 24.5, .5);                                                       // journal box
           translate([s(i*w), yo+.4, za]) rotate([-90,0,0]) difference() { cylinder(d=3.2, h=.6); translate([0,0,.25]) cylinder(d=2.2, h=1); }
           translate([s(i*19), yi+ft/2, s(15.5)]) for (j=[0:3]) translate([0,0,j*s(2.9)]) {            // coil springs
-            cylinder(d=2.5, h=s(2.9)+.02); translate([0,0,s(.7)]) cylinder(d=3.1, h=s(1.5)); }
+            cylinder(d=2.3, h=s(2.9)+.02); translate([0,0,s(.7)]) cylinder(d=3.1, h=s(1.5)); }
           out(i*28-4, i*28+4, 8.5, 15.5, 1.1);                                                        // shoe beam hangers and bolts
           for (z=[10.3,13.7]) translate([s(i*28), yo+1, s(z)]) rotate([-90,0,0]) cylinder(d=.8, h=.5);
         }
