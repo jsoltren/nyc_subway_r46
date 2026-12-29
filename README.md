@@ -22,7 +22,7 @@ lap), body-mount knuckle couplers, and clear sheet for glazing.
 
 ## Assembled cars, for sharing
 `stl/A_assembled.stl` and `stl/B_assembled.stl` (`part="display"`) are whole cars fused into one solid each: detailed
-shell, chassis, interior, trucks and wheels. They are for viewing, not for printing a running model: nothing
+shell with its ceiling, chassis, interior, trucks and wheels. They are for viewing, not for printing a running model: nothing
 comes apart, the wheels do not turn, and the supports inside cannot be removed (see "Supports").
 
 ## Choosing a shell
@@ -134,7 +134,7 @@ except the truck.
 | `interior`, `interior_front`, `interior_rear` | Not recommended: the details are too thin | None |
 | `wheels` | None; add a brim for the two thin sleeves | None; add a brim |
 | `shell_flat`, `paper_shell_flat` and their halves, `spacers` | None: keep them off, as they would fill the recess | The same |
-| `A_assembled`, `B_assembled` | Tree (auto), build plate only **off** | The same |
+| `A_assembled`, `B_assembled` | Tree (auto), build plate only **off**, "Support critical regions only" | The same |
 
 Leave the other support settings at the profile's defaults.
 
@@ -158,7 +158,8 @@ before gluing. The one-piece chassis has no lap, so it needs nothing.
 - Sand the top of the bolster flat afterwards: the chassis turns on it.
 
 **Assembled cars.** Turn them 45 degrees to fit the bed. Many supports stand on the seats and floor and stay inside for good, in view
-through the windows. With "on build plate only", some overhangs get no support at all.
+through the windows. With "on build plate only", some overhangs get no support at all. The ceiling holds up the
+roof, so "Support critical regions only" is enough. Without that setting, count on 118-119 g and 10 h with the 0.4, or 105 g and 22-23 h with the 0.2.
 
 **ABS.** `chassis_rear` was also sliced in Bambu ABS with the 0.4: the supports are the same. The profile does not
 accept the Cool Plate; use the Textured PEI plate.
@@ -171,7 +172,7 @@ accept the Cool Plate; use the Textured PEI plate.
 | `chassis` | 22 g, 1 h | 20 g, 3 h |
 | `truck`, each | 2.7 g, 15 min | 2.6 g, 35 min |
 | `interior` | - | 17 g, 3-3.3 h |
-| `A_assembled`, `B_assembled` | 114-115 g, 10 h | 102-103 g, 23 h |
+| `A_assembled`, `B_assembled` | 98-99 g, 7 h | 92 g, 18 h |
 
 These are Bambu Studio's estimates. Shells for the 0.4 have 3 walls and Arachne, as above; the rest use the profile's own walls.
 
