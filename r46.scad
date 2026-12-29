@@ -8,7 +8,7 @@
 // Seen from outside at y<0 the cab is on the left; at y>0 it is on the right.
 
 /* [What to render] */
-part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, interior, interior_front, interior_rear, chassis, chassis_front, chassis_rear, truck, wheels, display]
+part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, interior, interior_front, interior_rear, chassis, chassis_front, chassis_rear, truck, wheels, display, shell_ceiling, shell_ceiling_front, shell_ceiling_rear, shell_filled, shell_filled_front, shell_filled_rear, shell_flat, shell_flat_front, shell_flat_rear, paper_shell_flat, paper_shell_flat_front, paper_shell_flat_rear, spacers, ceiling, ceiling_front, ceiling_rear]
 car  = "A";        // [A:A car (cab), B:B car (no cab)]
 
 /* [Printing] */
@@ -57,6 +57,9 @@ win_w = 57.5; win_z = [85, 117]; z_bar = 107;           // glass; bar [P]
 belts = [54.7, 74];                                      // bonnet mouldings [P]
 doors   = [for (i=[0:3]) door1 + i*door_dx];
 wins    = [for (i=[0:2]) door1 + (i+.5)*door_dx];
+// 8 center stanchions, [x, y] inches, from a video and a photo: the end ones on the center line, the
+// others alternately left and right of it, facing the No. 1 end
+poles   = concat([[doors[0]-29, 0]], [for (i=[0:2]) each [[doors[i]+52, -8.5], [doors[i+1]-52, 8.5]]], [[doors[3]+29, 0]]);
 
 x_split = doors[1] + 53;            // joint: blank wall between door and window
 floor_t = 2.0;                      // chassis thickness, mm
@@ -529,8 +532,7 @@ module interior_cuts() at_floor() {
   for (n=[0,1], k=[-1,1]) translate([n==0?-1:s(L)-x_end, k>0?8.75:-28.75, -1]) cube([x_end+1, 20, 5]);
   for (n=[0,1]) if (!is_cab(n)) translate([n==0?-1:s(L)-5.4, -5.8, -1]) cube([6.4, 11.6, 5]);
   for (x=[9, s(L)-9]) translate([x,0,-1]) cylinder(d=2.6, h=3);
-  for (x=concat([doors[0]-29, doors[3]+29], [for (i=[0:2]) each [doors[i]+48, doors[i+1]-48]]))
-    translate([s(x),0,-1]) cylinder(d=.65, h=3);              // 8 centre stanchions: 0.5 mm wire
+  for (p=poles) translate([s(p[0]),s(p[1]),-1]) cylinder(d=.65, h=3);   // stanchions: 0.5 mm wire
 }
 // Everything that stands on the floor, before it is divided into tray and corner pieces
 module furniture() {
@@ -660,6 +662,186 @@ module wheels() {
   }
 }
 
+// ================= Ceiling =================
+// Section measured from a photo looking straight down the car, layout from a video of car 5981 (see
+// RESEARCH.md): a high flat ceiling with a light strip and air diffusers, sloped advertisement coves
+// down both sides, and a lower plain ceiling at each end, from just before the end door.
+// zm: main ceiling, zd: lower ends, yk: where the cove starts, inches; g: slope of the cove.
+cx = [doors[0]+34.5, doors[3]-34.5];                         // the drop at each end
+n_light = 6;                                                 // lengths of light strip, about 97" each
+module along(x0, x1) translate([s(x0),0,0]) rotate([90,0,90]) linear_extrude(s(x1-x0)) scale(s(1)) children();
+module above(zm, zd, yk, g, up=0) {                          // everything over the ceiling, raised by up
+  module sect(z) polygon([[-70,170],[-70,zm+up-g*(70-yk)],[-yk-(zm-z)/g,z+up],[yk+(zm-z)/g,z+up],[70,zm+up-g*(70-yk)],[70,170]]);
+  along(-10, L+10) intersection() { sect(zd); sect(zm); }
+  for (r=[[-10,cx[0]],[cx[1],L+10]]) along(r[0], r[1]) sect(zd);
+}
+module blk_slot(c) if (car=="A") translate([s(x_blk-2.3)-.25-c, -50, s(100)]) cube([s(2.3)+.5+2*c, 100, 50]);   // for the cab bulkhead
+// Seams between the advertisement panels, and (lamp) along the lamp strip below them
+module cove_seams(zm, zd, yk, g, d, lamp) difference() {
+  union() {
+    for (i=[0:12]) let(x=cx[0]+i*(cx[1]-cx[0])/12) for (k=[-1,1]) translate([s(x)-line/2, k*s(50)-s(10.5), s(100)]) cube([line, s(21), 50]);
+    if (lamp) for (k=[-1,1]) translate([0, k*s(45.5)-line/2, s(100)]) cube([s(L), line, 50]);
+  }
+  above(zm, zd, yk, g, s_in(d));
+}
+
+// Built into the shell: solid from the ceiling up to the roof. The coves carry a flat bridge, so the
+// roof needs no supports; the bridged part is plain.
+module ceiling_fill() difference() {
+  intersection() { body(-wall+.2, 20); above(135, 130, 39, .8); }
+  cove_seams(135, 130, 39, .8, .25, false);   // a groove along the slope would need supports
+  blk_slot(.3);
+}
+// Under-side of the chassis ledges at 45 degrees, so that they need no supports either
+module ledge_wedge() for (w=wins, k=[-1,1]) scale([1,k,1]) translate([s(w-31),0,s(z_floor)]) rotate([90,0,90])
+  linear_extrude(s(62)) polygon([[15.41,-.01],[10,-.01],[10,5.4]]);
+module shell_ceiling() { difference() { shell(); ledge_wedge(); } ceiling_fill(); }
+
+// Separate ceiling for the detailed shell, glued under its roof. It sits lower than the real one, because
+// the printed roof is about 4.5" thick at scale. Printed upside down, detail upward.
+c_top = 134.4;
+module ceiling() {
+  zm=132.5; zd=128; yk=36.5; g=.7;
+  difference() {
+    intersection() {
+      body(-wall-.2, 20);
+      union() {
+        difference() { above(zm, zd, yk, g); above(zm, zd, yk, g, 2.75); }
+        above(zm, zd, yk, g);
+      }
+      difference() {                                          // flat top, and coves of even thickness
+        translate([-5,-50,0]) cube([s(L)+10, 100, s(c_top)]);
+        above(zm, zm, yk, g, 2.75);
+      }
+      union() {                                              // narrow at the ends, between the shell's screw blocks
+        translate([x_end+.4, -14.1, 0]) cube([s(L)-2*x_end-.8, 28.2, 100]);   // to pass the door leaves
+        translate([is_cab(0) ? 0 : 5.7, -8.5, 0]) cube([s(L)-(is_cab(0) ? 5.7 : 11.4), 17, 100]);
+      }
+    }
+    cove_seams(zm, zd, yk, g, .25, true);
+    for (y=[13.5,19], k=[-1,1]) translate([s(cx[0]+5), k*s(y)-line/2, 0]) cube([s(cx[1]-cx[0]-10), line, s(zm)+.3]);  // diffusers
+    blk_slot(.3);
+    for (p=poles) translate([s(p[0]),s(p[1]),s(100)]) cylinder(d=.65, h=20);   // over the tray's holes
+  }
+  union() {                                                  // light strip
+    p = (cx[1]-cx[0])/n_light;
+    for (i=[0:n_light-1]) translate([s(cx[0]+i*p+1.5), -s(4.8), s(zm)-.3]) cube([s(p-3), s(9.6), .4]);
+  }
+}
+module ceiling_half(front) intersection() { children(); side_of(front, s(x_split)+(front ? -5.2 : 5.2)); }   // clear of the shell's collar
+
+// Halves for shells with a solid ceiling: the collar stops below it (top, inches), and its free end slopes up
+module closed_front(top=124) union() {
+  intersection() { children(); side_of(true, s(x_split)); }
+  difference() {
+    intersection() {
+      difference() {
+        union() {
+          intersection() { body(-wall+.2, 20); side_of(true, s(x_split)); }
+          body(-wall-.12, 20);
+        }
+        body(-wall-1.1, 20);
+      }
+      translate([s(x_split)-5, -50, s(z_floor)+.3]) cube([10, 100, s(top-z_floor)]);
+    }
+    translate([s(x_split),50,s(z_floor)]) rotate([90,0,0]) linear_extrude(100) polygon([[0,0],[6,0],[6,6]]);
+  }
+}
+
+// ================= Shells with closed windows =================
+// The same outside, with panes set back in the window openings. Hollow for the usual chassis, or solid
+// with a flat bottom, to print with sparse infill and no supports.
+module closed_body(bores=true) {
+  difference() {
+    union() { body(); side_trim(); thresholds(); for (n=[0,1]) end_trim(n); }
+    difference() { both_sides() { for (w=wins) translate([s(w),0]) win_2d(); if (car=="A") cabwin_2d(); } body(-.8, 20); }
+    difference() { both_sides() for (d=doors) translate([s(d),0]) door_2d(); body(-.6, 20); }
+    difference() { both_sides() for (d=doors) translate([s(d),0]) door_win_2d(); body(-1, 20); }
+    difference() { both_sides() for (d=doors) translate([s(d)-line/2, s(z_floor)]) square([line, s(door_h)]); body(-.95, 20); }
+    for (n=[0,1]) if (is_cab(n)) {
+      difference() { on_end(n) ring(line) storm_2d(); body(-.35, 20); }
+      difference() { on_end(n) storm_win_2d(n); body(-.8, 20); }
+      difference() { on_end(n) for (k=[-1,1]) face_win_2d(k); body(-.6, 20); }
+      for (k=[-1,1], y=[29.5,42]) {
+        difference() { on_end(n) translate([k*s(y),s(66.3)]) circle(d=s(7.5)); body(-.35, 20); }
+        if (bores) on_end(n) translate([k*s(y),s(66.3)]) circle(d=1);
+      }
+    } else {
+      door_recess(n);
+      difference() { on_end(n, 10) storm_win_2d(n); back(n, rdoor_in) body(-.6, 20); }
+      difference() { on_end(n, 10) offset(line) storm_win_2d(n); back(n, rdoor_in) body(-.3, 20); }
+    }
+    grilles();
+  }
+  for (k=[-1,1], i=[0:2]) let(sign = i==(k<0?0:2)) intersection() {       // window bars and sign boxes, as on the open shell
+    difference() { body(sign ? -.55 : -.2); body(-1.1, 20); }
+    one_side(k) translate([s(wins[i]), 0]) intersection() {
+      offset(.1) win_2d();
+      translate([-20, sign ? s(104.5) : s(z_bar)-.35]) square([40, sign ? 20 : .7]);
+    }
+  }
+}
+module door_recess(n) difference() { on_end(n) rdoor_2d(); back(n, rdoor_in) body(0, 20); }
+// Hollow: thicker walls behind the panes, starting in small steps above the chassis; ceiling as in shell_ceiling
+module shell_filled() difference() {
+  union() {
+    difference() {
+      closed_body();
+      for (n=[0,1]) apron_cut(n);
+      difference() {
+        union() {
+          difference() { body(-wall, 20); translate([-5,-50,s(z_floor)+.01]) cube([s(L)+10,100,100]); }
+          for (j=[1:6]) difference() {
+            body(-wall-.15*j, 20);
+            translate([-5,-50,-100+s(z_floor)+.15*(j-1)]) cube([s(L)+10,100,100]);
+            if (j<6) translate([-5,-50,s(z_floor)+.15*j+.01]) cube([s(L)+10,100,100]);
+          }
+          intersection() { body(-wall, 20); translate([s(x_split)-5.2,-50,0]) cube([10.6,100,s(121)]); }   // room for the collar
+        }
+        above(135, 130, 36, 1);                               // 45 degree coves: nobody sees them
+        for (n=[0,1]) if (!is_cab(n)) intersection() {       // the recessed door
+          difference() { on_end(n) offset(1.2) rdoor_2d(); back(n, rdoor_in) body(-1.4, 20); }
+          translate([-5,-50,s(z_floor)+.01]) cube([s(L)+10,100,100]);
+        }
+      }
+    }
+    intersection() {                                         // screw blocks, as in mounts()
+      body(-wall+.2, 20);
+      for (x=[0, s(L)-13], y=[-30,9]) translate([x, y, s(z_floor)]) cube([13, 21, 3.5]);
+    }
+  }
+  screw_holes();
+}
+// Solid, flat at the bottom of the skirt. Shallow pockets clear the wheels, so that it can still run on
+// the trucks: M2 screw and one spacer each. The slots at the ends take the usual coupler boxes.
+flat_run = true;                     // false: no pockets, slots or holes in the bottom
+module flat_feet() for (n=[0,1]) at_end(n) translate([0,0,s(z_sill)]) linear_extrude(s(z_apron-z_sill)+.1) step_2d(.45);
+module flat_cuts() if (flat_run) {
+  zb = s(z_sill)-1;
+  for (t=trucks) {
+    for (k=[-1,1]) translate([s(t+k*wheelb/2)-5, -13.5, zb]) cube([10, 27, 11.2-zb]);
+    translate([s(t),0,zb]) cylinder(d=screw_pilot, h=8);
+  }
+  for (x=[0, s(L)]) {
+    translate([x-14,-4.75,zb]) cube([28, 9.5, z_coup-zb]);
+    translate([x+(x==0?9:-9),0,zb]) cylinder(d=screw_pilot, h=6);
+  }
+}
+module shell_flat() difference() { union() { closed_body(false); flat_feet(); } flat_cuts(); }
+module paper_shell_flat() difference() {
+  union() { body(); thresholds(); for (n=[0,1]) platform(n); flat_feet(); }
+  for (n=[0,1]) if (!is_cab(n)) door_recess(n);
+  grilles();
+  flat_cuts();
+}
+module flat_half(front) difference() {                       // butt joint on two pins of 1.75 mm filament, 15 mm long
+  intersection() { children(); side_of(front, s(x_split)); }
+  for (y=[-8,8]) translate([s(x_split)-8, y, s(75)]) rotate([0,90,0]) cylinder(d=1.95, h=16);
+}
+module spacers() for (i=[0,1]) translate([i*10,0,0]) difference() {
+  cylinder(d=7, h=s(z_sill)-7); translate([0,0,-1]) cylinder(d=screw_clear, h=6);
+}
+
 // ================= Output =================
 module assembly() {
   color("silver") shell();
@@ -704,6 +886,24 @@ else if (part=="chassis_rear")  rotate([180,0,0]) translate([0,0,-s(z_floor)]) c
 else if (part=="truck")         truck();
 else if (part=="wheels")        wheels();
 else if (part=="display")       display();
+// variants that need few or no supports
+else if (part=="shell_ceiling")       diag() translate([0,0,-s(z_sill)]) shell_ceiling();
+else if (part=="shell_ceiling_front") translate([0,0,-s(z_sill)]) closed_front() shell_ceiling();
+else if (part=="shell_ceiling_rear")  translate([-s(x_split),0,-s(z_sill)]) shell_rear() shell_ceiling();
+else if (part=="shell_filled")        diag() translate([0,0,-s(z_sill)]) shell_filled();
+else if (part=="shell_filled_front")  translate([0,0,-s(z_sill)]) closed_front(119) shell_filled();
+else if (part=="shell_filled_rear")   translate([-s(x_split),0,-s(z_sill)]) shell_rear() shell_filled();
+else if (part=="shell_flat")          diag() translate([0,0,-s(z_sill)]) shell_flat();
+else if (part=="shell_flat_front")    translate([0,0,-s(z_sill)]) flat_half(true) shell_flat();
+else if (part=="shell_flat_rear")     translate([-s(x_split),0,-s(z_sill)]) flat_half(false) shell_flat();
+else if (part=="paper_shell_flat")       diag() translate([0,0,-s(z_sill)]) paper_shell_flat();
+else if (part=="paper_shell_flat_front") translate([0,0,-s(z_sill)]) flat_half(true) paper_shell_flat();
+else if (part=="paper_shell_flat_rear")  translate([-s(x_split),0,-s(z_sill)]) flat_half(false) paper_shell_flat();
+else if (part=="spacers")             spacers();
+// ceilings are turned over: hidden side on the bed
+else if (part=="ceiling")             diag() rotate([180,0,0]) translate([0,0,-s(c_top)]) ceiling();
+else if (part=="ceiling_front")       rotate([180,0,0]) translate([0,0,-s(c_top)]) ceiling_half(true) ceiling();
+else if (part=="ceiling_rear")        translate([-s(x_split),0,0]) rotate([180,0,0]) translate([0,0,-s(c_top)]) ceiling_half(false) ceiling();
 // interference checks: each should come out empty
 else if (part=="check_chassis") intersection() { shell(); translate([0,0,-.02]) chassis(); }
 else if (part=="check_insert")  intersection() { shell(); translate([0,0,-3]) chassis(); }

@@ -117,7 +117,7 @@ having 3 along the wall, 2+2 crosswise back to back, 3 along the wall; 2 seats e
 | Seat pitch 17", 15.4" at the No. 2 end | keeps the benches clear of the screw blocks |
 | Seats have solid 45 degree bases; the real ones are cantilevered | prints without supports |
 | Floor is 0.5 mm (1.7") high | the tray lies on the chassis floor |
-| Overhead rails, lights, ads and seat-end poles left out | too thin, or not visible |
+| Overhead rails and seat-end poles left out | too thin; for lights and ads see Ceiling |
 
 ### Cab, from videos
 Three videos supplied for this project (not in the repository): [v1] car 6192, through the bulkhead door with its
@@ -193,6 +193,46 @@ Real wheels measure about 34" on the datasheet drawing. Nearest common HO size i
 Axle lengths vary by maker: a retailer lists Kadee #520 [5] at 1.018", InterMountain [6] lists 1.006".
 Neither has been tried in the printed truck.
 
+## Ceiling
+**Section (M) [t]:** measured from one photo looking almost straight down the car. All lines along the car meet at one point (15 lines,
+within 8 pixels). Scale is from the bottom of the window glass (85" ATR), checked against two poles from floor to ceiling, which
+agree within 0.1". Eye height comes out at 106.7", level with the window bars, as the photo shows.
+
+| Item | Measured | `shell_ceiling` | `ceiling` |
+|---|---|---|---|
+| Main ceiling, ATR | 136.5" +/- 1.5" | 135" | 132.5" |
+| Light strip, half width | 4.8" | not shown | 4.8" |
+| Air diffuser slots, from center | 13" to 19" | not shown | two per side, 13.5" and 19" |
+| Coves start, from center | about 39" | 39" | 36.5" |
+| Lower ceiling at the ends, ATR | about 130" (from [v4], rougher) | 130" | 128" |
+
+**Layout [v4] [t]:** the light strip is in lengths of about 97"; six fit between the two ends. The coves carry advertisement cards with a
+continuous lamp strip below them. Just before the last door the ceiling drops, behind a curved panel, to a plain flat one with no center
+light. [v4] shows this clearly at the No. 1 end of a B car, and in the distance at the No. 2 end. In the A car's cab it is assumed (G).
+- The model's ceilings sit lower than the real one because a 1.3 mm shell is 4.5" thick at this scale.
+- Simplified: flat instead of slightly arched, flat coves instead of curved ones, two diffuser slots instead of several. Overhead
+  rails and the vertical poles on the seat backs are still left out.
+
+## Seating, checked against video [v4]
+Car 5981, a B car, filmed walking from near the No. 2 end to the No. 1 end (its end panel carries a "1") and part of the way back.
+
+| Part of the car | In the video | Model |
+|---|---|---|
+| Each of the three bays, both sides | 3 along the wall, 2+2 crosswise back to back, 3 along the wall | same |
+| B car, No. 1 end, both sides | 3 along the wall, and a pair against the end wall beside the door | same: this was inferred before, now confirmed |
+| Windscreen at each side of every door | yes, wood grain, rounded lower corner | same |
+| No. 2 end: locker, one pair, 2 along each wall | too far away to make out | from the A car plan [7], **not confirmed** for B cars |
+| Center poles | staggered about 8.5" to either side of the center line, also in [t] | same, moved to match; see below |
+
+The video says nothing about A cars; their layout still rests on [7].
+
+**Center poles (M) [v4] [t]:** fitted to where the poles meet the floor in two video frames and the photo, taking the camera height
+as 62" above the floor. All three fit best with the poles 51-52" from the middle of the nearest door (within 1 pixel), and give a
+stagger of 8.0", 9.1" and 8.4". The model has 52" and 8.5".
+- Facing the No. 1 end, the first pole is on the center line 29" outside the end door; the next five go left, right, left, right, left.
+- The 29" is the older estimate: the pictures fit 20" to 40" about equally well.
+- Poles 7 and 8, at the No. 2 end, continue the pattern (G), and the A car is taken to be the same (G).
+
 ## Model engineering choices
 | Item | Value |
 |---|---|
@@ -205,7 +245,7 @@ Neither has been tried in the printed truck.
 Checked in software: all 11 detailed-model STLs are closed meshes and fit a 256 mm bed; assembled length and width match
 the datasheet, height is 0.35 mm over because of the raised bonnet joint band; no collisions between
 shell, chassis and trucks (trucks at 0 and +/-12 degrees), for A and B cars.
-Not checked: slicing, printing, wheelset fit, coupler height, minimum curve radius.
+Not checked: printing, wheelset fit, coupler height, minimum curve radius.
 
 Rerun the collision checks with `part="check_chassis"`, `check_insert`, `check_joint`,
 `check_lap`, `check_swing` and `check_interior` (about 2 minutes): each should report an empty object. As a control,
@@ -218,7 +258,8 @@ OpenSCAD 2021.01: it rejects them, then reports "empty", which looks like a pass
 2. Depth of the end door recess.
 3. Whether the destination sign position is the same on B cars (assumed from the datasheet drawing).
 4. Cab: the operator's seat mounting.
-5. B car floor plan at the No. 1 end.
+5. B car floor plan at the No. 2 end (locker and seats). The No. 1 end is settled by [v4].
+6. The two poles nearest the No. 2 end, the poles in A cars, and the cab ceiling.
 
 ## Sources
 1. https://en.wikipedia.org/wiki/R46_(New_York_City_Subway_car)
@@ -248,12 +289,14 @@ They are not copied here; check each file page for its license.
 - [p] `From the S (Rkwy) train td 01 - R46 No. 6127.jpg`
 - [q] `DSC02992subway.jpg`
 - [r] `Empty A Train.jpg` (car 5839)
+- [t] `Interior of R46 New York Subway Train.jpg`
 - [s] `R46 5884 Number Plate.jpg`
 
 Videos (title, YouTube ID; local copies in `cab/`, not committed):
 - [v1] "R46 #6192 with a kicked off cab door", KkWYWwv7zII
 - [v2] "The inside of an R46 cab", eNQBTKrumT8
 - [v3] "R46 A Train Railfan Window Cab Ride Towards Rockaway Park (8/4/18)", 8xrLNCLId8Q
+- [v4] "THE INSIDE OF A R46 SUBWAY CAR", RfnFH2_iYyw (car 5981)
 
 On nycsubway.org, linked from [3]:
 - [j] image 119450 (car 681)
