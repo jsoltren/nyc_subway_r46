@@ -8,7 +8,7 @@
 // Seen from outside at y<0 the cab is on the left; at y>0 it is on the right.
 
 /* [What to render] */
-part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, interior, interior_front, interior_rear, chassis, chassis_front, chassis_rear, truck, wheels, display, shell_filled, shell_filled_front, shell_filled_rear, shell_flat, shell_flat_front, shell_flat_rear, paper_shell_flat, paper_shell_flat_front, paper_shell_flat_rear, spacers, shell_test]
+part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, interior, interior_front, interior_rear, seats, chassis, chassis_front, chassis_rear, truck, wheels, display, shell_filled, shell_filled_front, shell_filled_rear, shell_flat, shell_flat_front, shell_flat_rear, paper_shell_flat, paper_shell_flat_front, paper_shell_flat_rear, spacers, shell_test]
 car  = "A";        // [A:A car (cab), B:B car (no cab)]
 
 /* [Printing] */
@@ -625,10 +625,10 @@ module corner(n, k) intersection() {
   furniture(); end_zone(n, x_end-.1);
   translate([-10, k>0 ? 0 : -50, s(z_floor)+h_blk+.05]) cube([s(L)+20, 50, 100]);
 }
-// the same, laid flat next to the tray at x (mm)
-module corner_flat(n, k, x) translate([x-(n==0 ? 0 : s(L)-x_end), k*14, -h_blk-.05]) corner(n, k);
+// the four corner pieces of one car, flat on the bed and close together: a part of their own, so that the tray stays narrow
+module seats_plate() for (n=[0,1], k=[-1,1])
+  translate([n==0 ? -11 : 5-s(L)+x_end, -k*2.2, -h_blk-.05]) corner(n, k);
 module interior() { tray(); for (n=[0,1], k=[-1,1]) corner(n, k); }
-module interior_plate(ends=[0,1], x=s(L)/2) { tray(); for (n=ends, k=[-1,1]) corner_flat(n, k, x+(n==0?-16:3)); }
 
 // ================= Truck =================
 // Buckeye cast frame, from photographs of frames 19325 and 20302, for pinpoint wheelsets.
@@ -885,10 +885,11 @@ else if (part=="shell_rear")    translate([-s(x_split),0,-s(z_sill)]) shell_rear
 else if (part=="paper_shell")       diag() translate([0,0,-s(z_sill)]) paper_shell();
 else if (part=="paper_shell_front") translate([0,0,-s(z_sill)]) shell_front() paper_shell();
 else if (part=="paper_shell_rear")  translate([-s(x_split),0,-s(z_sill)]) shell_rear() paper_shell();
-else if (part=="interior")       diag() translate([0,0,-s(z_floor)]) interior_plate();
+else if (part=="interior")       diag() translate([0,0,-s(z_floor)]) tray();                 // the corner pieces are in "seats"
 // interior halves meet in the middle of the second doorway
-else if (part=="interior_front") translate([0,0,-s(z_floor)]) { intersection() { tray(); side_of(true, s(doors[1])); } for (k=[-1,1]) corner_flat(0, k, 50); }
-else if (part=="interior_rear")  translate([-s(doors[1]),0,-s(z_floor)]) { intersection() { tray(); side_of(false, s(doors[1])); } for (k=[-1,1]) corner_flat(1, k, 180); }
+else if (part=="interior_front") translate([0,0,-s(z_floor)]) intersection() { tray(); side_of(true, s(doors[1])); }
+else if (part=="interior_rear")  translate([-s(doors[1]),0,-s(z_floor)]) intersection() { tray(); side_of(false, s(doors[1])); }
+else if (part=="seats")          translate([0,0,-s(z_floor)]) seats_plate();
 // chassis parts are turned over: flat floor on the bed
 else if (part=="chassis")       diag() rotate([180,0,0]) translate([0,0,-s(z_floor)]) chassis();
 else if (part=="chassis_front") rotate([180,0,0]) translate([0,0,-s(z_floor)]) chassis_half(true);
