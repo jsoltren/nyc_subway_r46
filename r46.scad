@@ -713,8 +713,8 @@ module closed_front(top=124) union() {
 }
 
 // ================= Shells with closed windows =================
-// The same outside, with panes set back in the window openings. Hollow for the usual chassis, or solid
-// with a flat bottom, to print with sparse infill and no supports.
+// The same outside, with panes set back in the window openings. Hollow, or solid above the floor, to
+// print with sparse infill and no supports. Both take the usual chassis.
 module closed_body(bores=true) {
   difference() {
     union() { body(); side_trim(); thresholds(); for (n=[0,1]) end_trim(n); }
@@ -776,34 +776,36 @@ module shell_filled() difference() {
   }
   screw_holes();
 }
-// Solid, flat at the bottom of the skirt. Shallow pockets clear the wheels, so that it can still run on
-// the trucks: M2 screw and one spacer each. The slots at the ends take the usual coupler boxes.
-flat_run = true;                     // false: no pockets, slots or holes in the bottom
+// Solid above the floor, and flat at the bottom of the skirt, end platforms included. Below the floor it is
+// recessed like the hollow shells, with the same screw holes, so any chassis made for those fits.
 module flat_feet() for (n=[0,1]) at_end(n) translate([0,0,s(z_sill)]) linear_extrude(s(z_apron-z_sill)+.1) step_2d(.45);
-module flat_cuts() if (flat_run) {
-  zb = s(z_sill)-1;
-  for (t=trucks) {
-    for (k=[-1,1]) translate([s(t+k*wheelb/2)-5, -13.5, zb]) cube([10, 27, 11.2-zb]);
-    translate([s(t),0,zb]) cylinder(d=screw_pilot, h=8);
+z_rec = s(z_floor)+.1;               // top of the recess, mm: a little room for the bridge to sag
+module flat_recess() {
+  intersection() {
+    body(-wall, 20);
+    union() {
+      translate([-5,-50,-100]) cube([s(L)+10,100,100+z_rec]);                // one level: a rim would print in mid-air
+      for (i=[1:5]) translate([s(L)*i/6-1,-10,0]) cube([2,20,z_rec+.3]);     // grooves, so that slicers bridge across the car, not along it
+    }
   }
-  for (x=[0, s(L)]) {
-    translate([x-14,-4.75,zb]) cube([28, 9.5, z_coup-zb]);
-    translate([x+(x==0?9:-9),0,zb]) cylinder(d=screw_pilot, h=6);
-  }
+  screw_holes();
+  for (t=trucks) translate([s(t),0,s(z_floor)]) cylinder(d=screw_pilot, h=8); // to run it on the trucks alone
+  for (x=[0, s(L)]) translate([x-14,-4.75,s(z_sill)-1]) cube([28, 9.5, z_coup-s(z_sill)+1]);   // coupler boxes
 }
-module shell_flat() difference() { union() { closed_body(false); flat_feet(); } flat_cuts(); }
+module shell_flat() difference() { union() { closed_body(false); flat_feet(); } flat_recess(); }
 module paper_shell_flat() difference() {
   union() { body(); thresholds(); for (n=[0,1]) platform(n); flat_feet(); }
   for (n=[0,1]) if (!is_cab(n)) door_recess(n);
   grilles();
-  flat_cuts();
+  flat_recess();
 }
 module flat_half(front) difference() {                       // butt joint on two pins of 1.75 mm filament, 15 mm long
   intersection() { children(); side_of(front, s(x_split)); }
   for (y=[-8,8]) translate([s(x_split)-8, y, s(75)]) rotate([0,90,0]) cylinder(d=1.95, h=16);
 }
+// In place of a chassis: from the truck up to the top of the recess
 module spacers() for (i=[0,1]) translate([i*10,0,0]) difference() {
-  cylinder(d=7, h=s(z_sill)-7); translate([0,0,-1]) cylinder(d=screw_clear, h=6);
+  cylinder(d=7, h=z_rec-7); translate([0,0,-1]) cylinder(d=screw_clear, h=9);
 }
 
 // ================= Output =================

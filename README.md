@@ -32,19 +32,24 @@ All have the same outline and couple together, so they can be mixed in a train. 
 |---|---|---|---|---|---|
 | `shell` | detailed, open windows, with the car's ceiling | both | 3 minutes' worth, at the ends | 2.5 h, 41 g | 7.2 h, 41 g |
 | `shell_filled` | detailed, windows filled in; hollow | chassis only | 3 minutes' worth, at the ends | 3.0 h, 55 g | 8.4 h, 52 g |
-| `shell_flat` | detailed, windows filled in, solid with a flat bottom | none | **none** | 2.2 h, 60 g | 7.1 h, 51 g |
+| `shell_flat` | detailed, windows filled in, solid down to a recessed bottom | chassis only, optional | **none** | 2.2 h, 57 g | 7.0 h, 50 g |
 | `paper_shell` | paper-sided, hollow | both, but nothing shows | trees, full height | 4.6-4.8 h, 61 g | 11 h, 54 g |
-| `paper_shell_flat` | paper-sided, solid with a flat bottom | none | **none** | 1.5 h, 59 g | 6.6 h, 51 g |
+| `paper_shell_flat` | paper-sided, solid down to a recessed bottom | chassis only, optional | **none** | 1.5 h, 55 g | 6.5 h, 49 g |
 
 All have `_front` and `_rear` halves too.
 - **`shell`** has the real car's sloped advertisement panels and lower end ceilings, solid up to the roof. The slopes hold up the middle,
   which is then a 23 mm bridge (27 mm at the ends), so the middle is plain: no light strip or air diffusers. Turn on tree supports with "Support critical regions only" and "On build plate only":
   only the screw blocks and end platforms get any, 1.5-3.5 mm tall.
 - **`shell_filled`**: the same support settings. The panes are set back 0.4-0.8 mm, to paint or cover with film.
-- **The flat ones** print with supports off, 2 walls and 8% infill (the figures above; 3 walls and 15% come to 2.8 h and 87 g). They have no
-  underfloor equipment. To run one, use two printed `spacers` and two M2 x 10 screws: spacer on the truck, screw up through both into
-  the body. Shallow pockets clear the wheels to 12 degrees of swing, and slots at the ends take the coupler boxes. For a bottom
-  with nothing in it, set `flat_run=false`. Glue the halves over two pins of 1.75 mm filament, 15 mm long.
+- **The flat ones** print with supports off, 2 walls and 8% infill (the figures above). They stand on the bottom of the skirt and end
+  platforms. Inside that, the bottom is recessed 3.6 mm, up to floor level, in the shape and with the four screw holes of the hollow
+  shells, so the existing `chassis` fits now or later, with its trucks and couplers.
+  - The top of the recess is a 27 mm bridge, hidden by the chassis. If it sags by more than 0.1 mm, scrape it until the chassis seats.
+    The five shallow grooves in it make Bambu Studio lay the bridge across the car; without them it ran some of them 250 mm lengthwise.
+    With another slicer, look at that layer in the preview.
+  - Without a chassis it can stand on its trucks: use two printed `spacers` and two M2 x 12 screws, spacer on the truck, screw up through both
+    into the body. The couplers need the chassis.
+  - Glue the halves over two pins of 1.75 mm filament, 15 mm long.
 
 ## Paper-sided version
 `paper_shell` (or `paper_shell_front` + `paper_shell_rear`) replaces the detailed shell: the same
@@ -128,7 +133,7 @@ except the truck.
 | `truck`, **turned upside down** | Tree (auto), on build plate only | The same, with "Support critical regions only" |
 | `interior`, `interior_front`, `interior_rear` | Not recommended: the details are too thin | None |
 | `wheels` | None; add a brim for the two thin sleeves | None; add a brim |
-| `shell_flat`, `paper_shell_flat` and their halves, `spacers` | None | None |
+| `shell_flat`, `paper_shell_flat` and their halves, `spacers` | None: keep them off, as they would fill the recess | The same |
 | `A_assembled`, `B_assembled` | Tree (auto), build plate only **off** | The same |
 
 Leave the other support settings at the profile's defaults.
