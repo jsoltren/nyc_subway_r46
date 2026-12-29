@@ -111,10 +111,11 @@ are blind (B); the datasheet [4] says the same. The lowest number of a set divid
 - The plain shells pass the same chassis, insertion and joint checks as the detailed ones.
 
 ## Interior
-**Layout (D):** NYCT Operations Planning published a gridded floor plan of the 75' car [7]. From the No. 2 end:
-locker on one side with a crosswise pair opposite, 2 seats each side, door; then three bays, each side
-having 3 along the wall, 2+2 crosswise back to back, 3 along the wall; 2 seats each side; full-width cab.
-- That counts to 60 + 8 + 2 = **70** seats, the datasheet's A car figure. The plan's 8 center stanchions also
+**Layout (D):** NYCT Operations Planning published a gridded floor plan of the 75' car [7]. It is generic, and its
+No. 2 end (locker, crosswise pair, 2 seats each side) is **wrong for the R46**: photo [x] of car 5617 shows a "2" on the end wall and
+3 seats along the side wall right up to it, with no locker or crosswise pair, and the owner of this model confirms 3 and 3 at that end of both cars.
+From the No. 2 end: 3 seats each side, door; then three bays, each side having 3 along the wall, 2+2 crosswise back to back, 3 along the wall; 2 seats each side; full-width cab.
+- That counts to 6 + 60 + 4 = **70** seats, the datasheet's A car figure. The plan's 8 center stanchions also
   match the datasheet. The plan is schematic lengthwise, so seats are placed from the real door positions.
 - **B car, 76 seats:** no plan found. At the No. 1 end, 3 along the wall plus a pair against the end wall, on each
   side, gives exactly the 6 extra seats. Photo [q] shows that arrangement, and [r] (car 5839) shows pairs on
@@ -132,7 +133,7 @@ having 3 along the wall, 2+2 crosswise back to back, 3 along the wall; 2 seats e
 | Seat pitch 17", 15.4" at the No. 2 end | keeps the benches clear of the screw blocks |
 | Seats have solid 45 degree bases; the real ones are cantilevered | prints without supports |
 | Floor is 0.5 mm (1.7") high | the tray lies on the chassis floor |
-| End seats and locker 0.5" to 1.8" further from the end wall than first drawn | clears the 10" door recess |
+| B car, No. 1 end: the pairs are 0.5" further from the end wall than first drawn | clears the 10" door recess |
 | Overhead rails and seat-end poles left out | too thin; for lights and ads see Ceiling |
 
 ### Cab, from videos
@@ -238,7 +239,7 @@ Car 5981, a B car, filmed walking from near the No. 2 end to the No. 1 end (its 
 | Each of the three bays, both sides | 3 along the wall, 2+2 crosswise back to back, 3 along the wall | same |
 | B car, No. 1 end, both sides | 3 along the wall, and a pair against the end wall beside the door | same: this was inferred before, now confirmed |
 | Windscreen at each side of every door | yes, wood grain, rounded lower corner | same |
-| No. 2 end: locker, one pair, 2 along each wall | too far away to make out | from the A car plan [7], **not confirmed** for B cars |
+| No. 2 end: 3 along each wall | too far away to make out | from photo [x], both cars |
 | Center poles | staggered about 8.5" to either side of the center line, also in [t] | same, moved to match; see below |
 
 The video says nothing about A cars; their layout still rests on [7].
@@ -275,8 +276,7 @@ OpenSCAD 2021.01: it rejects them, then reports "empty", which looks like a pass
 2. Height of the blind-end door opening: a straight-on photo would settle it.
 3. Whether the destination sign position is the same on B cars (assumed from the datasheet drawing).
 4. Cab: the operator's seat mounting.
-5. B car floor plan at the No. 2 end (locker and seats). The No. 1 end is settled by [v4].
-6. The two poles nearest the No. 2 end, the poles in A cars, and the cab ceiling.
+5. The two poles nearest the No. 2 end, the poles in A cars, and the cab ceiling.
 
 ## Sources
 1. https://en.wikipedia.org/wiki/R46_(New_York_City_Subway_car)
@@ -322,6 +322,9 @@ On nycsubway.org, linked from [3]:
 - also image 71165 (car 5496), front three-quarter
 - [u] image 110384, No. 2 end of an A car in the shop (photo copyright 2010 John Dooley)
 - [w] image 120268, No. 2 end of car 936 on a flat car, as delivered
+
+Supplied by the owner of this model:
+- [x] `DSC03002subway.jpg`, interior of car 5617 at the No. 2 end
 
 nycsubway.org's robots.txt disallows `/perl/show` and `/perl/showpix` to automated tools. Only the wiki
 page and image files it shows were fetched, with pauses. Browse the gallery by hand for more.

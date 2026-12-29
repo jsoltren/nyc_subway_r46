@@ -451,7 +451,7 @@ module chassis_half(front) difference() {
 // and the shell goes over it. The shell's screw blocks come down past the ends, so whatever
 // stands above them is a separate corner piece, glued on top of its block.
 // Made for the 0.2 mm nozzle: nothing is thinner than 0.3 mm.
-// Seat layout [N]: NYCT Operations Planning. A car 70 seats, B car 76 [D].
+// Seat layout [N]: NYCT Operations Planning; No. 2 end from a photo of car 5617. A car 70 seats, B car 76 [D].
 // Heights h are inches above the floor; d is inches in from the outside of the tray.
 yw   = 14.4;                         // half width of the tray, mm: clears the shell's ledges and collar
 i_fl = .5;                           // floor, mm
@@ -558,7 +558,6 @@ module interior_cuts() at_floor() {
 // Everything that stands on the floor, before it is divided into tray and corner pieces
 module furniture() {
   e0 = 25; e1 = 25+scr*scale_ratio/25.4;                      // door edge; far face of the windscreen
-  x_lock = L-44.8;                                            // equipment locker
   if (car=="A") cab();
   intersection() {
     body(-wall-1.25, 20);
@@ -571,13 +570,11 @@ module furniture() {
         for (dir=[-1,1]) pair(wins[i], dir, k);
       }
       for (k=[-1,1]) {
-        bench(doors[3]+e1, 2, k, 15.4);                      // a little narrow, to clear the screw blocks
+        bench(doors[3]+e1, 3, k, 15.4);                      // No. 2 end: 3 along each wall. The third is a corner
+                                                             // piece; narrow, so that the cut falls beside a divider
         if (car=="A") bench(x_blk, 2, k);
         else { bench(doors[0]-e1-3*seat_w, 3, k); pair(23.5, 1, k); }
       }
-      // No. 2 end: a pair against the end wall, and an equipment locker across from it
-      pair(L-23.3, -1, 1);
-      at_floor(x_lock) translate([0,-yw,0]) cube([s(L-23.3-x_lock), s(34), s(80)]);
     }
   }
 }
@@ -588,7 +585,6 @@ module tray() difference() {
       body(-wall-.3, 20);
       at_floor() {
         translate([0,-yw,0]) cube([s(L), 2*yw, i_fl]);
-        translate([s(L-44.8), -8.7, 0]) cube([s(21.5), 8.7-yw+s(34), h_blk-.05]);     // foot of the locker
       }
     }
     if (car=="A") {

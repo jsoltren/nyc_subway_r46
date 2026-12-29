@@ -86,11 +86,10 @@ part of the tray. **Left and right are always as seen facing forward**, toward t
 | Operator's console, with the controller handle and gauges | `A_interior`, `A_interior_front` | No. 1 end, right |
 | Tall thin panel with the brake lever: the cab's front wall beside the storm door, closing off the route sign | `A_interior`, `A_interior_front` | No. 1 end, left |
 | Two pairs of seats, mirror images | `B_interior`, `B_interior_front` | No. 1 end, one each side |
-| Pair of seats with an end panel | all full and `_rear` interiors | No. 2 end, right |
-| Tall solid block: the equipment locker | all full and `_rear` interiors | No. 2 end, left |
+| Two single seats, mirror images | all full and `_rear` interiors | No. 2 end, one each side: the third seat of each bench, next to the end wall |
 
 **If the seats look short, count the loose pieces too.** In the files the tray alone shows 68 seats for the A car and 70 for
-the B car, and the seats at the ends seem to be missing. They are the loose pairs beside the tray:
+the B car, and the seats at the ends seem to be missing. They are the loose pieces beside the tray:
 
 | Seats | On the tray | On loose pieces | Total |
 |---|---|---|---|
@@ -104,13 +103,14 @@ the B car, and the seats at the ends seem to be missing. They are the loose pair
 | **B car** | **70** | **6** | **76** |
 
 At the No. 1 end of the B car, each side has three seats along the wall, then a pair with its back to the end wall beside the
-door. At the No. 2 end of both cars, each side has two seats along the wall, with one pair on the right and the locker on the left.
+door. At the No. 2 end of both cars, each side has three seats along the wall and nothing else: two on the tray, and the loose third one.
 
-The console, tall panel and locker each stand above a matching foot on the tray. All four pieces are for looks only and can
+The console and tall panel each stand above a matching foot on the tray. All four pieces are for looks only and can
 be left out.
 
 ### Fitting it
 1. Glue the corner pieces on top of the screw blocks inside the shell, straight sides against the car side.
+   The single seats go with the raised divider toward the end wall, and the open side toward the bench they complete.
 2. Set the tray on the chassis (glue or double-sided tape) and lower the shell over it.
 
 Print with the 0.2 mm nozzle, 0.10 mm layers, flat on the floor side, no supports. Use shell-to-chassis
