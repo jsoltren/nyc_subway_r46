@@ -29,7 +29,7 @@ screw_clear = 2.4;
 screw_head  = 4.4;
 
 /* [Hidden] */
-$fn = 32;
+$fn = 64;                           // for circles and rounded corners; the body has facet_deg
 e = 0.01;
 function s(in) = in * 25.4 / scale_ratio;
 function s_in(mm) = mm * scale_ratio / 25.4;
@@ -74,39 +74,65 @@ function viewer_left(end) = end==0 ? 1 : -1;                 // sign of y at the
 // The body is the hull of points lying on three surfaces per end: the bowed
 // face, the sides, and the domed roof. Each point carries its surface normal,
 // so body(g) is a true offset and the wall stays even through the dome.
+// The surfaces are smooth curves through the measured points, not straight lines between them.
+facet_deg = 4;                      // the curves turn by about this much, at most, from one facet to the next
 z_sh  = 129;                        // top of the straight side, start of the shoulder
 w_sh  = 54.6;
 roofR = 127.5;                      // roof arc: 12" rise over 9' 0"
 bow   = 276;                        // face plan curve, x = y^2/bow
 face_n = 11.5;                      // side narrowing at the edge of the face
-function sidew(z) = lookup(z, [[34,57],[50,half_w],[78,half_w],[z_sh,w_sh]]);
-function arc(y) = H - roofR + sqrt(roofR*roofR - y*y);
+function cr(a,b) = a[0]*b[1]-a[1]*b[0];
+function unit(v) = v/norm(v);
 function bez(a,b,c,t) = a*(1-t)*(1-t) + b*2*t*(1-t) + c*t*t;
-roofp = concat([for (t=[0:.2:1]) bez([w_sh,z_sh],[54.1,133.6],[48.5,arc(48.5)],t)],
-               [for (y=[43,37,31,25,19,13,6.5,0]) [y,arc(y)]]);
+function meet(a,da,b,db) = a + da*cr(b-a,db)/cr(da,db);       // where the tangents at a and b cross
+// Curve through points p with directions d: a parabola between each two, in steps of deg
+function curve(p, d, deg) = concat([for (i=[0:len(p)-2]) let(n=ceil(abs(asin(cr(d[i],d[i+1])))/deg))
+  for (j=[0:n-1]) bez(p[i], meet(p[i],d[i],p[i+1],d[i+1]), p[i+1], j/n)], [p[len(p)-1]]);
+
+// Side: leans in above the belt and below the floor, the bends rounded over 6" each way
+lean = [1.5/16, (half_w-w_sh)/(z_sh-78)];  rb = 6;
+side_tab = [[z_sill,half_w-1.5], [50-rb,half_w-lean[0]*rb], [50,half_w-lean[0]*rb/4], [50+rb,half_w],
+            [78-rb,half_w], [78,half_w-lean[1]*rb/4], [78+rb,half_w-lean[1]*rb], [z_sh,w_sh]];
+function sidew(z) = lookup(z, side_tab);
+// Roof section, from the shoulder to the center line
+function arc(y) = H - roofR + sqrt(roofR*roofR - y*y);
+y_arc = 48.5;                       // where the shoulder runs into the roof arc
+a_arc = asin(y_arc/roofR);
+n_arc = ceil(a_arc/(facet_deg*.75));
+roofp = concat(curve([[w_sh,z_sh],[y_arc,arc(y_arc)]], [unit([-lean[1],1]),[-cos(a_arc),sin(a_arc)]], facet_deg),
+               [for (i=[n_arc-1:-1:0]) let(y=roofR*sin(a_arc*i/n_arc)) [y,arc(y)]]);
 nr = len(roofp)-1;
-function rp(i) = i<0 ? roofp[0] : i>nr ? [-roofp[2*nr-i][0], roofp[2*nr-i][1]] : roofp[i];
-// distance back from the face centre -> narrowing per side
-function dn(u) = half_w - lookup(u, [[8,half_w-face_n],[8.8,49.2],[9.8,51.4],[11,53.2],[13,55],[16,56.7],[x_joint-antic,half_w]]);
+function rp(i) = i<0 ? roofp[0]-norm(roofp[1]-roofp[0])*unit([-lean[1],1]) : i>nr ? [-roofp[2*nr-i][0], roofp[2*nr-i][1]] : roofp[i];
+// Corner in plan: [distance back from the face centre, half width], from the edge of the face to the bonnet joint
+corner_p = [[8,half_w-face_n],[8.8,49.2],[9.8,51.4],[11,53.2],[13,55],[16,56.7],[x_joint-antic,half_w]];
+corner_d = [for (i=[0:len(corner_p)-1]) i==0 ? unit([2*(half_w-face_n)/bow,1]) : i==len(corner_p)-1 ? [1,0]
+  : let(a=corner_p[i]-corner_p[i-1], b=corner_p[i+1]-corner_p[i]) unit(a*norm(b)/norm(a) + b*norm(a)/norm(b))];
+corner_tab = curve(corner_p, corner_d, .5);
+corner_u = [for (p=curve(corner_p, corner_d, facet_deg)) p[0]];
+function dn(u) = half_w - lookup(u, corner_tab);             // distance back -> narrowing per side
 // forehead: [depth of the dome, height where it starts]
 function dome(end) = is_cab(end) ? [25,127] : [20,133];
 brow = 5;                           // least drop of the dome, at the shoulders
-function dz0(z,D) = min(D[1], z-brow);                       // where the dome starts, under roof height z
+function smin(a,b,k=3) = min(a,b) - pow(max(k-abs(a-b),0),2)/(4*k);   // the lesser, with a rounded change-over
+function dz0(z,D) = smin(D[1], z-brow);                      // where the dome starts, under roof height z
 function da(z,D)  = D[0]*(z-dz0(z,D))/(H-D[1]);              // and how far back it runs
-function kd(v,a) = v>=a ? 1 : v<=0 ? 0 : sqrt(1-pow(1-v/a,2));
 
+// Points on the surfaces, and the directions along them
 function F1(t,z) = let(y=t*(sidew(z)-face_n)) [y*y/bow, y, z];                              // face
 function F2(u,z) = [u-8+pow(sidew(z)-face_n,2)/bow, sidew(z)-dn(u), z];                      // side
-function F3(v,i,D) = let(p=rp(i), y=p[0]/w_sh*(w_sh-dn(v+8)), z0=dz0(p[1],D))               // roof
-  [v+y*y/bow, y, z0+(p[1]-z0)*kd(v,da(p[1],D))];
+// roof: a runs over the dome from the face, 0 to 90 degrees; v is how far behind the end of the dome
+function F3(a,v,i,D) = let(p=rp(i), z0=dz0(p[1],D), z=z0+(p[1]-z0)*sin(a), x=da(p[1],D)*(1-cos(a))+v, w=sidew(z), k=p[0]/w_sh)
+  [x+pow(k*(w-face_n),2)/bow, k*(w-dn(x+8)), z];         // at the shoulder this is the side, F2
 function nrm(a,b) = let(n=cross(a,b), m=n/norm(n)) m*[-.3,.6,.7] < 0 ? -m : m;
-function ends(D,g,zb) = let(h=.05, zt=z_sh-brow, zz=[zb,z_sill,50,78]) concat(
-  [for (t=[0,.2,.4,.6,.8,1], z=concat(zz,[zt]))
-    s(F1(t,z)) + g*nrm(F1(t+h,z)-F1(t-h,z), F1(t,z+h)-F1(t,z-h))],
-  [for (u=[8,8.8,9.8,11,13,16,x_joint-antic,36], z=concat(zz,[zt+(z_sh-zt)*kd(u-8,da(z_sh,D))]))
-    s(F2(u,z)) + g*nrm(F2(u+h,z)-F2(u,z), F2(u,min(z,z_sh-h)+h)-F2(u,min(z,z_sh-h)))],
-  [for (v=[0,.3,1,2,3.5,5.5,8,11,15,20,25,30], i=[0:nr])
-    s(F3(v,i,D)) + g*nrm(F3(v+h,i,D)-F3(v,i,D), F3(v,i+1,D)-F3(v,i-1,D))]);
+function ends(D,g,zb) = let(h=.05, zt=z_sh-brow, zz=concat([zb],[for (p=side_tab) if (p[0]<zt) p[0]],[zt]), nt=ceil(20/facet_deg), na=ceil(90/facet_deg)) concat(
+  [for (t=[0:nt], z=zz)
+    s(F1(t/nt,z)) + g*nrm(F1(t/nt+h,z)-F1(t/nt-h,z), F1(t/nt,z+h)-F1(t/nt,z-h))],
+  [for (u=concat(corner_u,[36]), z=zz)
+    s(F2(u,z)) + g*nrm(F2(u+h,z)-F2(max(8,u-h),z), F2(u,z+h)-F2(u,z-h))],
+  [for (i=[0:nr], a=[0:na]) let(q=90*a/na)
+    s(F3(q,0,i,D)) + g*nrm(F3(q+.5,0,i,D)-F3(max(0,q-.5),0,i,D), F3(q,0,i+1,D)-F3(q,0,i-1,D))],
+  [for (i=[0:nr], u=concat(corner_u,[36])) let(v=u-8-da(rp(i)[1],D)) if (v>.2)
+    s(F3(90,v,i,D)) + g*nrm(F3(90,v+h,i,D)-F3(90,v-h,i,D), F3(90,v,i+1,D)-F3(90,v,i-1,D))]);
 module body(g=0, zb=z_sill) {
   P = [for (end=[0,1]) for (p=ends(dome(end),g,zb)) for (k=[-1,1])
         [end==0 ? s(antic)+p[0] : s(L-antic)-p[0], k*p[1], p[2]]];
@@ -541,7 +567,7 @@ module cab() {
   bulkhead(); cab_front();
   // the rest is open floor, the full width of the car
   at_floor() translate([s(61), s(35), 0]) {                  // operator's seat
-    cylinder(d=s(9), h=s(5)); cylinder(d1=s(5), d2=s(14), h=s(16.2), $fn=24);
+    cylinder(d=s(9), h=s(5)); cylinder(d1=s(5), d2=s(14), h=s(16.2));
     translate([-s(8),-s(8.5),s(16)]) cube([s(16),s(17),s(3.5)]);
     translate([s(5.5),-s(8.5),s(16)]) cube([s(2.5),s(17),s(18)]);
   }
@@ -660,7 +686,7 @@ module wheelset() rotate([90,0,0]) {          // display only: buy metal ones
   for (k=[-1,1]) translate([0,0,k*7.2]) scale([1,1,k]) wheel_body();
 }
 // Wheel, back face at z=0, flange first
-module wheel_body() {
+module wheel_body($fn=128) {
   cylinder(d1=wheel_d+.9, d2=wheel_d+1.4, h=.3);
   translate([0,0,.3]) cylinder(d=wheel_d+1.4, h=.3);
   translate([0,0,.6]) cylinder(d1=wheel_d+1.2, d2=wheel_d, h=.3);

@@ -254,11 +254,18 @@ stagger of 8.0", 9.1" and 8.4". The model has 52" and 8.5".
 ## Model engineering choices
 | Item | Value |
 |---|---|
-| Shell wall | 1.3 mm nominal, 1.05 mm at the thinnest brow corner |
+| Shell wall | 1.3 mm nominal, 1.28 mm at the thinnest brow corner |
+| Body curves | parabolas through the measured points, tangent where they meet; at most 4 degrees per facet as a rule, 7 at the worst |
 | Raised trim | 0.45 x 0.35 mm (0.4 nozzle), 0.25 x 0.22 mm (0.2 nozzle) |
 | Chassis clearance | 0.25 mm per side |
 | Wheelsets | 33" HO, 25.8 mm pinpoint axles |
 | Screws | M2 |
+
+**Smooth curves.** The body used to run straight from one measured point to the next, which left facets 14 degrees apart along the whole roof shoulder, up to
+19 at the bonnet corners and 32 at the brow corners. The same points are now joined by smooth curves, and the roof and side meet exactly at the brow,
+where they were up to 4" apart. The outline, length, width and height are the same; the surface moved by 0.43 mm at the brow corners and by less than 0.1 mm at
+the bonnet corners. The paper decals still fit: a side paper would be 0.012 mm longer at each end. The bends in the side at floor and belt height
+are rounded over 6" each way (G).
 
 Checked in software: all 11 detailed-model STLs are closed meshes and fit a 256 mm bed; assembled length and width match
 the datasheet, height is 0.35 mm over because of the raised bonnet joint band; no collisions between
@@ -266,7 +273,7 @@ shell, chassis and trucks (trucks at 0 and +/-12 degrees), for A and B cars.
 Not checked: printing, wheelset fit, coupler height, minimum curve radius.
 
 Rerun the collision checks with `part="check_chassis"`, `check_insert`, `check_joint`,
-`check_lap`, `check_swing` and `check_interior` (about 2 minutes): each should report an empty object. As a control,
+`check_lap`, `check_swing` and `check_interior` (up to 10 minutes each, `check_interior` longer): each should report an empty object. As a control,
 `check_chassis` with `clr=-0.1` must not be empty. For `check_swing`, a truck raised 1.2 mm at 12 degrees touches the skirt. Do not check by importing the STLs back into
 OpenSCAD 2021.01: it rejects them, then reports "empty", which looks like a pass.
 

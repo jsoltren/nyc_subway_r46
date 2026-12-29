@@ -5,7 +5,9 @@
 
     openscad -o out.stl -D 'part="shell"' -D 'car="A"' -D 'nozzle=0.2' r46.scad
 
-The files in `stl/` are for the 0.4 mm nozzle, except the interiors, which need the 0.2. A shell takes about 30 s to export.
+The files in `stl/` are for the 0.4 mm nozzle, except the interiors, which need the 0.2. A detailed shell takes about 2.5 minutes to export,
+the paper ones less than one. `facet_deg` sets how smooth the body's curves are: the degrees from one facet to the next, normally 4. For a quicker,
+coarser draft add `-D facet_deg=12`.
 
 ## Parts for one car
 | Part | Qty | Size (mm) |
@@ -191,6 +193,12 @@ blocks and the floor of the recessed end doors. Scrape the blocks and that floor
 - Do turn on "Support critical regions only": without it the slicer also props up parts that can bridge, and `A_shell` takes 5.0 h instead
   of 2.5 h with the 0.4, or 11.4 h instead of 7.2 h with the 0.2.
 - With no supports at all, Bambu Studio warns of a floating cantilever.
+- Use 0.12 mm layers with the 0.4. At 0.20 mm Bambu Studio fills the whole inside with trees, even with "Support critical regions only":
+  3.9 h and 70 g instead of 2.5 h and 41 g.
+- On the one-piece `A_shell` it may also put one tree under a window bar in the middle of the car. That is rounding in the slicer: it comes and goes when
+  the model is turned by a hair. It takes a minute and does no harm.
+- With the 0.2 nozzle the A car's `shell_filled` and its halves also get trees along the edges of the ceiling, which can bridge without them: 9.4 h and
+  56 g for the whole car instead of 8.4 h and 52 g. Block them with the support painting tool, or pull them out through the open bottom. With the 0.4 there are none.
 - **Window bars.** Four of the six windows have a bar 0.7 mm tall that bridges 16.5 mm, held only at its ends; the sign boxes in the other
   two have the same span along the bottom. The settings above leave these unsupported. If they sag on the test piece, paint the undersides of all
   six as "enforce" with the support painting tool, keeping the other settings. That adds about 15 minutes at 0.20 mm layers, or 25 at 0.12 mm.

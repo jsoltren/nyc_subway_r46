@@ -45,7 +45,8 @@ DW, DH, APRON, DRIP = P["door_w"], P["door_h"], P["z_apron"], P["z_drip"]
 WIN_W, WIN_Z, Z_BAR, BELTS = 57.5, (85, 117), 107, (54.7, 74)
 RIBS = (45, 48.5, 52, 55.5, 70.5, 74, 77.5, 81)
 
-# ---- Body surface, same tables as sidew() and dn() in r46.scad ----
+# ---- Body surface: the measured points behind sidew() and dn() in r46.scad, joined by straight lines.
+# r46.scad joins them by smooth curves; along the paper that is only 0.012 mm longer at each end ----
 def sidew(z): return lookup(z, [(34, 57), (50, HALF), (78, HALF), (Z_SH, W_SH)])
 U = [8, 8.8, 9.8, 11, 13, 16, JOINT - ANTIC]
 def dn(u): return HALF - lookup(u, [(8, HALF-FACE_N), (8.8, 49.2), (9.8, 51.4), (11, 53.2), (13, 55), (16, 56.7), (JOINT-ANTIC, HALF)])
