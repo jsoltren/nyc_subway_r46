@@ -105,12 +105,19 @@ the B car, and the seats at the ends seem to be missing. They are the loose piec
 At the No. 1 end of the B car, each side has three seats along the wall, then a pair with its back to the end wall beside the
 door. At the No. 2 end of both cars, each side has three seats along the wall and nothing else: two on the tray, and the loose third one.
 
+**The two single seats are not spares.** Each is the third seat of a three-seat bench at the No. 2 end, the one right against the
+end wall. The two nearest the side door are on the tray, and the single lands beside them when the shell goes on. Without the
+singles that end has two seats per side instead of three. They are separate because the screw blocks are part of the shell and sit right under those
+seats: if they were on the tray, the shell could not come down over them.
+
 The console and tall panel each stand above a matching foot on the tray. All four pieces are for looks only and can
 be left out.
 
 ### Fitting it
-1. Glue the corner pieces on top of the screw blocks inside the shell, straight sides against the car side.
-   The single seats go with the raised divider toward the end wall, and the open side toward the bench they complete.
+1. Hold the shell upside down. There is a screw block in each corner, on either side of the end door. Glue the corner pieces onto
+   the blocks, on the side that faces the roof, straight sides against the car side.
+   - **Single seats** (No. 2 end, both cars): raised divider toward the end wall, open side toward the bench they complete.
+   - **Pairs** (No. 1 end, B car): backs to the end wall.
 2. Set the tray on the chassis (glue or double-sided tape) and lower the shell over it.
 
 Print with the 0.2 mm nozzle, 0.10 mm layers, flat on the floor side, no supports. Use shell-to-chassis
