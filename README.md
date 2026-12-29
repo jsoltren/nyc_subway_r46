@@ -15,7 +15,7 @@ The files in `stl/` are for the 0.4 mm nozzle, except the interiors, which need 
 | `chassis` (or `chassis_front` + `chassis_rear`) | 1 | 257 long, also turned 45 degrees |
 | `truck` | 2 | 36 x 34; long horn toward the middle of the car |
 | `interior` (or `interior_front` + `interior_rear`), optional | 1 | 253 long, also turned 45 degrees |
-| `wheels` (optional, display only) | 2 | 4 wheels and 2 sleeves each |
+| `wheels` (optional, display only) | 2 | 4 wheels and 2 spacer tubes each; the axles are filament (see "Wheels") |
 
 Also needed: M2 screws (2 truck, 4 shell-to-chassis, 2 couplers, 2 optional at the chassis
 lap), body-mount knuckle couplers, and clear sheet for glazing.
@@ -107,9 +107,28 @@ axles about 1.015" (25.8 mm) long. Kadee #520 is one candidate (a retailer lists
 the axles into the cups. If your axles differ, set `axle_len` to the measured length.
 33" is 0.3 mm smaller than the real car's roughly 34" wheels.
 
-**For a shelf model:** print `wheels`. The axles are 1.75 mm filament: cut 4 pieces 25.6 mm long
-and sharpen both ends to a point. Slide on wheel, sleeve, wheel, flanges inward against the
-sleeve, which sets the gauge. FDM flanges are too rough to run well.
+**For a shelf model:** print `wheels.stl` twice per car, once for each truck. **There are no axles in the file.** The two tall tubes are
+spacers: they are thicker than the holes in the wheels on purpose, and go between the wheels, not through them. The axles are pieces of
+1.75 mm filament, which pass through everything.
+
+| In one `wheels.stl` | Qty | Size (mm) |
+|---|---|---|
+| wheel | 4 | 9.6 tread, 11 over the flange, 1.8 hole |
+| spacer tube | 2 | 3.6 outside, 2.0 hole, 14.4 long |
+| axle, **not in the file**: 1.75 mm filament | 2 | 25.6 long, tip to tip |
+
+            truck side                                  truck side
+                 <---- wheel | spacer tube 14.4 | wheel ---->
+                 filament axle, 25.6, straight through all three
+
+1. Cut two straight pieces of filament 25.6 mm long and sharpen both ends to a point, like a pencil.
+2. Clear the wheel holes with a 1.8 mm drill if the filament does not go in: small printed holes come out tight.
+3. Slide on a wheel, a tube and a wheel. The flanges (the larger rims, flat on the bed when printed) face inward, against the tube; the
+   dished faces look outward. The tube sets the distance between the wheels.
+4. Center them, so that 3 mm of axle sticks out at each side, and put a tiny drop of glue where each wheel meets the axle.
+5. Spread the sideframes gently and snap the points into the cups.
+
+Printed flanges are too rough to run well. Metal wheelsets come assembled and need none of this.
 
 ## Printing (Bambu X1C)
 - The one-piece shell fits the 256 mm bed diagonally, so there is no joint to hide. Do not let
@@ -135,7 +154,7 @@ except the truck.
 | `chassis_rear` | Tree (auto): the lap joint only | Tree (auto), with "Support critical regions only" |
 | `truck`, **turned upside down** | Tree (auto), on build plate only | The same, with "Support critical regions only" |
 | `interior`, `interior_front`, `interior_rear` | Not recommended: the details are too thin | None |
-| `wheels` | None; add a brim for the two thin sleeves | None; add a brim |
+| `wheels` | None; add a brim for the two thin spacer tubes | None; add a brim |
 | `shell_flat`, `paper_shell_flat` and their halves | Normal (auto), Snug, on build plate only, support/object xy distance 0.8 mm | The same |
 | `spacers`, `shell_test` | None | None |
 | `A_assembled`, `B_assembled` | Tree (auto), build plate only **off**, "Support critical regions only" | The same |
