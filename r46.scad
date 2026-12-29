@@ -8,7 +8,7 @@
 // Seen from outside at y<0 the cab is on the left; at y>0 it is on the right.
 
 /* [What to render] */
-part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, interior, interior_front, interior_rear, chassis, chassis_front, chassis_rear, truck, wheels, display, shell_filled, shell_filled_front, shell_filled_rear, shell_flat, shell_flat_front, shell_flat_rear, paper_shell_flat, paper_shell_flat_front, paper_shell_flat_rear, spacers]
+part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, interior, interior_front, interior_rear, chassis, chassis_front, chassis_rear, truck, wheels, display, shell_filled, shell_filled_front, shell_filled_rear, shell_flat, shell_flat_front, shell_flat_rear, paper_shell_flat, paper_shell_flat_front, paper_shell_flat_rear, spacers, shell_test]
 car  = "A";        // [A:A car (cab), B:B car (no cab)]
 
 /* [Printing] */
@@ -863,6 +863,8 @@ else if (part=="paper_shell_flat")       diag() translate([0,0,-s(z_sill)]) pape
 else if (part=="paper_shell_flat_front") translate([0,0,-s(z_sill)]) flat_half(true) paper_shell_flat();
 else if (part=="paper_shell_flat_rear")  translate([-s(x_split),0,-s(z_sill)]) flat_half(false) paper_shell_flat();
 else if (part=="spacers")             spacers();
+// short piece of the shell, to try the window bars and both ceiling heights before printing a car
+else if (part=="shell_test") translate([-s(cx[0])+18.45,0,-s(z_sill)]) intersection() { shell(); translate([s(cx[0])-18.45,-50,0]) cube([51,100,100]); }
 // interference checks: each should come out empty
 else if (part=="check_chassis") intersection() { shell(); translate([0,0,-.02]) chassis(); }
 else if (part=="check_insert")  intersection() { shell(); translate([0,0,-3]) chassis(); }

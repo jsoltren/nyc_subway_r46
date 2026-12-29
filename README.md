@@ -32,19 +32,20 @@ All have the same outline and couple together, so they can be mixed in a train. 
 |---|---|---|---|---|---|
 | `shell` | detailed, open windows, with the car's ceiling | both | 3 minutes' worth, at the ends | 2.5 h, 41 g | 7.2 h, 41 g |
 | `shell_filled` | detailed, windows filled in; hollow | chassis only | 3 minutes' worth, at the ends | 3.0 h, 55 g | 8.4 h, 52 g |
-| `shell_flat` | detailed, windows filled in, solid down to a recessed bottom | chassis only, optional | **none** | 2.2 h, 57 g | 7.0 h, 50 g |
+| `shell_flat` | detailed, windows filled in, solid down to a recessed bottom | chassis only, optional | in the recess only, or none | 2.2 h, 57 g | 7.0 h, 50 g |
 | `paper_shell` | paper-sided, hollow | both, but nothing shows | trees, full height | 4.6-4.8 h, 61 g | 11 h, 54 g |
-| `paper_shell_flat` | paper-sided, solid down to a recessed bottom | chassis only, optional | **none** | 1.5 h, 55 g | 6.5 h, 49 g |
+| `paper_shell_flat` | paper-sided, solid down to a recessed bottom | chassis only, optional | in the recess only, or none | 1.5 h, 55 g | 6.5 h, 49 g |
 
 All have `_front` and `_rear` halves too.
 - **`shell`** has the real car's sloped advertisement panels and lower end ceilings, solid up to the roof. The slopes hold up the middle,
   which is then a 23 mm bridge (27 mm at the ends), so the middle is plain: no light strip or air diffusers. Turn on tree supports with "Support critical regions only" and "On build plate only":
   only the screw blocks and end platforms get any, 1.5-3.5 mm tall.
 - **`shell_filled`**: the same support settings. The panes are set back 0.4-0.8 mm, to paint or cover with film.
-- **The flat ones** print with supports off, 2 walls and 8% infill (the figures above). They stand on the bottom of the skirt and end
+- **The flat ones** print with 2 walls and 8% infill. The figures above are without supports. They stand on the bottom of the skirt and end
   platforms. Inside that, the bottom is recessed 3.6 mm, up to floor level, in the shape and with the four screw holes of the hollow
   shells, so the existing `chassis` fits now or later, with its trucks and couplers.
-  - The top of the recess is a 27 mm bridge, hidden by the chassis. If it sags by more than 0.1 mm, scrape it until the chassis seats.
+  - The top of the recess is a 27 mm bridge, hidden by the chassis. Supports under it are cheap and easy to reach: see "Supports" for the
+    settings. Without them, if it sags by more than 0.1 mm, scrape it until the chassis seats.
     The five shallow grooves in it make Bambu Studio lay the bridge across the car; without them it ran some of them 250 mm lengthwise.
     With another slicer, look at that layer in the preview.
   - Without a chassis it can stand on its trucks: use two printed `spacers` and two M2 x 12 screws, spacer on the truck, screw up through both
@@ -117,7 +118,9 @@ sleeve, which sets the gauge. FDM flanges are too rough to run well.
 - 0.2 mm nozzle: re-export with `nozzle=0.2` for finer trim (0.25 wide, 0.22 high), 0.08-0.10 layers.
 - ABS shrinks more and may warp on the long diagonal: add a brim, or print the halves.
   Print shell and chassis in the same material so they shrink together.
-- Print one truck first, then `shell_front`, before committing to a full shell.
+- Print one truck and `stl/A_shell_test.stl` (`part="shell_test"`) before committing to a full shell. The test piece is 51 mm of the
+  A car: a window with a bar, a destination sign window, a pair of doors and both ceiling heights. It takes 25-30 minutes and 8 g with
+  the 0.4 mm nozzle. Print it without supports, to see whether the window bars and ceiling come out clean.
 
 ### Supports
 From slicing the files in Bambu Studio 2.9.2 with its own X1C profiles: "0.12mm Fine" for the 0.4 mm nozzle and
@@ -133,16 +136,28 @@ except the truck.
 | `truck`, **turned upside down** | Tree (auto), on build plate only | The same, with "Support critical regions only" |
 | `interior`, `interior_front`, `interior_rear` | Not recommended: the details are too thin | None |
 | `wheels` | None; add a brim for the two thin sleeves | None; add a brim |
-| `shell_flat`, `paper_shell_flat` and their halves, `spacers` | None: keep them off, as they would fill the recess | The same |
+| `shell_flat`, `paper_shell_flat` and their halves | Normal (auto), Snug, on build plate only, support/object xy distance 0.8 mm | The same |
+| `spacers`, `shell_test` | None | None |
 | `A_assembled`, `B_assembled` | Tree (auto), build plate only **off**, "Support critical regions only" | The same |
 
-Leave the other support settings at the profile's defaults.
+Leave the other support settings at the profile's defaults, including the threshold angle.
 
 **Detailed shells.** The built-in ceiling holds up the roof, so the only supports are 1.5-3.5 mm tall, under the end platforms and the four screw
 blocks. Scrape the blocks flat afterwards: the chassis seats against them.
 - Do turn on "Support critical regions only": without it the slicer also props up parts that can bridge, and `A_shell` takes 5.0 h instead
   of 2.5 h with the 0.4, or 11.4 h instead of 7.2 h with the 0.2.
 - With no supports at all, Bambu Studio warns of a floating cantilever.
+- **Window bars.** Four of the six windows have a bar 0.7 mm tall that bridges 16.5 mm, held only at its ends; the sign boxes in the other
+  two have the same span along the bottom. The settings above leave these unsupported. If they sag on the test piece, paint the undersides of all
+  six as "enforce" with the support painting tool, keeping the other settings. That adds about 15 minutes at 0.20 mm layers, or 25 at 0.12 mm.
+  Take the trees off gently.
+- **Ceiling.** It bridges 23-27 mm across the car. Some sag shows only from inside: there is about 3 mm of roof above it.
+
+**Flat shells.** The supports fill only the recess, 3.6 mm tall, and come out through the open bottom. They add about 15 minutes and 8 g with the 0.4,
+or 35 minutes with the 0.2.
+- Do set the xy distance: at the default 0.35 mm, thin strands of support also go up into the screw holes.
+- Do not use tree supports: they take about 1.5 h instead.
+- They can also be printed with supports off. Then check in the preview that the lines of the recess roof run across the car.
 
 **Paper shell.** The trees hold up the whole roof, with the 0.4 nozzle about 40% of the plastic and half of the printing time.
 - Do not use "Support critical regions only" on this one: it leaves the roof unsupported. To avoid the trees, print `paper_shell_flat`.
