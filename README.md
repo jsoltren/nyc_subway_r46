@@ -25,21 +25,20 @@ lap), body-mount knuckle couplers, and clear sheet for glazing.
 shell, chassis, interior, trucks and wheels. They are for viewing, not for printing a running model: nothing
 comes apart, the wheels do not turn, and the supports inside cannot be removed (see "Supports").
 
-## Quicker shells, with few or no supports
-The detailed shell needs tree supports only because of its roof. These versions have the same outside, sizes and joints between
-cars, and can be mixed with the others in a train. Times are Bambu Studio's estimates for one car.
+## Choosing a shell
+All have the same outline and couple together, so they can be mixed in a train. Times are Bambu Studio's estimates for one car.
 
 | Part | What it is | Chassis and interior | Supports | 0.4 nozzle | 0.2 nozzle |
 |---|---|---|---|---|---|
-| `shell` | as before, open windows | both | trees, full height | 5.6 h, 59 g | 12 h, 53 g |
-| `shell_ceiling` | open windows, with the car's ceiling built in under the roof | both | 3 minutes' worth, at the ends | 2.5 h, 41 g | 7.2 h, 41 g |
+| `shell` | detailed, open windows, with the car's ceiling | both | 3 minutes' worth, at the ends | 2.5 h, 41 g | 7.2 h, 41 g |
 | `shell_filled` | detailed, windows filled in; hollow | chassis only | 3 minutes' worth, at the ends | 3.0 h, 55 g | 8.4 h, 52 g |
 | `shell_flat` | detailed, windows filled in, solid with a flat bottom | none | **none** | 2.2 h, 60 g | 7.1 h, 51 g |
+| `paper_shell` | paper-sided, hollow | both, but nothing shows | trees, full height | 4.6-4.8 h, 61 g | 11 h, 54 g |
 | `paper_shell_flat` | paper-sided, solid with a flat bottom | none | **none** | 1.5 h, 59 g | 6.6 h, 51 g |
 
 All have `_front` and `_rear` halves too.
-- **`shell_ceiling`** has the real car's sloped advertisement panels and lower end ceilings. The slopes hold up the middle, which is
-  then a 23 mm bridge (27 mm at the ends), so the middle is plain. Turn on tree supports with "Support critical regions only" and "On build plate only":
+- **`shell`** has the real car's sloped advertisement panels and lower end ceilings, solid up to the roof. The slopes hold up the middle,
+  which is then a 23 mm bridge (27 mm at the ends), so the middle is plain: no light strip or air diffusers. Turn on tree supports with "Support critical regions only" and "On build plate only":
   only the screw blocks and end platforms get any, 1.5-3.5 mm tall.
 - **`shell_filled`**: the same support settings. The panes are set back 0.4-0.8 mm, to paint or cover with film.
 - **The flat ones** print with supports off, 2 walls and 8% infill (the figures above; 3 walls and 15% come to 2.8 h and 87 g). They have no
@@ -47,20 +46,13 @@ All have `_front` and `_rear` halves too.
   the body. Shallow pockets clear the wheels to 12 degrees of swing, and slots at the ends take the coupler boxes. For a bottom
   with nothing in it, set `flat_run=false`. Glue the halves over two pins of 1.75 mm filament, 15 mm long.
 
-### Separate ceiling
-`ceiling` (or `ceiling_front` + `ceiling_rear`) goes under the roof of the existing detailed `shell`, and shows more than the built-in
-one: light strip in six lengths, air diffuser slots, advertisement panels, and holes over the tray's for the stanchions. It prints
-upside down as it lies, with no supports: 8 g, 25 min with the 0.4 nozzle, 1.2 h with the 0.2. Push it up from below until it meets the
-curve of the roof and glue it along the edges, then fit the interior. The A car's comes in two pieces; the cab bulkhead goes
-up between them. The halves leave a 10 mm gap at the shell's joint, for the collar; one stanchion ends in that gap. The shell itself still needs its tree supports.
-
 ## Paper-sided version
 `paper_shell` (or `paper_shell_front` + `paper_shell_rear`) replaces the detailed shell: the same
 outline and mounts, but with smooth, closed sides and cab front for printed paper, which is glued on.
 The roof and blind ends stay bare plastic, so they keep the air conditioning grilles and the recessed
 end doors: one on the A car, two on the B car. Those doors are closed and smooth, for the end door
 decals: the recess is 9.3 x 23.9 mm, and the paper is 0.15 mm smaller all round. The doors need no supports: the top of the recess is a 9.3 mm bridge,
-1.2 mm deep. The ceiling and end platforms still do, as on the detailed shell (see "Supports").
+1.2 mm deep. The roof and end platforms still do (see "Supports"): there is no ceiling inside, as it could not be seen.
 
 `paper/R46_decals_6194.pdf` is a complete A-B-B-A set, **6194-6195-6197-6196**, on two US Letter
 landscape sheets. Print at 100% and check the ruler on the sheet. Cut on the magenta lines, cut the
@@ -100,7 +92,7 @@ be left out.
 Print with the 0.2 mm nozzle, 0.10 mm layers, flat on the floor side, no supports. Use shell-to-chassis
 screws no longer than M2 x 4 and truck screws no longer than M2 x 8, so they do not reach the seats or lift the
 tray. The eight small holes along the aisle take 0.5 mm wire for the stanchions. As in the real car, the six middle ones alternate
-left and right of the center line.
+left and right of the center line. From the underside of the tray to the ceiling is 25.9 mm, and 24.5 mm for the two end ones: cut the wire a little shorter.
 
 ## Wheels
 **To run it:** buy 4 metal HO 33" wheelsets per car, with RP-25 code 110 wheels and pinpoint
@@ -129,33 +121,27 @@ except the truck.
 
 | Part (A and B alike) | 0.4 mm nozzle | 0.2 mm nozzle |
 |---|---|---|
-| `shell`, `shell_front`, `shell_rear` | Tree (auto), on build plate only | The same, plus support blockers on the sides and blind ends |
-| `paper_shell`, `paper_shell_front`, `paper_shell_rear` | Tree (auto), on build plate only | The same; no blockers needed |
+| `shell`, `shell_filled` and their halves | Tree (auto), on build plate only, "Support critical regions only" | The same |
+| `paper_shell`, `paper_shell_front`, `paper_shell_rear` | Tree (auto), on build plate only | The same |
 | `chassis`, `chassis_front` | None | None |
 | `chassis_rear` | Tree (auto): the lap joint only | Tree (auto), with "Support critical regions only" |
 | `truck`, **turned upside down** | Tree (auto), on build plate only | The same, with "Support critical regions only" |
 | `interior`, `interior_front`, `interior_rear` | Not recommended: the details are too thin | None |
 | `wheels` | None; add a brim for the two thin sleeves | None; add a brim |
-| `shell_ceiling`, `shell_filled` and their halves | Tree (auto), on build plate only, "Support critical regions only" | The same |
-| `shell_flat`, `paper_shell_flat` and their halves, `ceiling`, `spacers` | None | None |
+| `shell_flat`, `paper_shell_flat` and their halves, `spacers` | None | None |
 | `A_assembled`, `B_assembled` | Tree (auto), build plate only **off** | The same |
 
-Leave the other support settings at the profile's defaults. Tree is the choice for the shells even though Normal is
-quicker with the 0.4 (2.0 h against 2.9 h for `A_shell_rear`): Normal uses 47 g instead of 33 g, and with the 0.2 it props more of
-the doors and windows.
+Leave the other support settings at the profile's defaults.
 
-**Shells.** The supports hold up the whole ceiling, the end platforms, the chassis ledges and the screw blocks. They
-make up about 40% of the plastic with the 0.4 nozzle and 30% with the 0.2, and about half of the printing time.
-- Do not use "Support critical regions only" on these: it leaves the ceiling unsupported. To avoid the trees, print `shell_ceiling` instead.
-- Other orientations do not help enough. For `A_shell_rear` with the 0.4 (2.9 h upright): on end 2.3-2.4 h, with supports on the end wall or platform;
-  upside down 1.6 h, but the roof is then the side with the support marks.
-- With the 0.4, no supports touch the outside of the car above the end platforms.
-- With the 0.2, the detailed shell also gets trees up the outside, to some window and door tops and to the blind-end
-  door. To keep them off, add a support blocker (a cube, scaled) along each side: from 5 to 26 mm above the bed, and from
-  outside the car to 2.5 mm inside its outer face. Add one at each blind end: 16 mm wide, from 5 to 29 mm above the bed, reaching
-  5 mm into the car. For the one-piece shell, turn them 45 degrees too. The window tops are then 17 mm bridges, as with the 0.4.
-- Pull the trees out through the open bottom. The ceiling can stay rough, but scrape the undersides of the ledges and screw
-  blocks flat: the chassis seats against them.
+**Detailed shells.** The built-in ceiling holds up the roof, so the only supports are 1.5-3.5 mm tall, under the end platforms and the four screw
+blocks. Scrape the blocks flat afterwards: the chassis seats against them.
+- Do turn on "Support critical regions only": without it the slicer also props up parts that can bridge, and `A_shell` takes 5.0 h instead
+  of 2.5 h with the 0.4, or 11.4 h instead of 7.2 h with the 0.2.
+- With no supports at all, Bambu Studio warns of a floating cantilever.
+
+**Paper shell.** The trees hold up the whole roof, with the 0.4 nozzle about 40% of the plastic and half of the printing time.
+- Do not use "Support critical regions only" on this one: it leaves the roof unsupported. To avoid the trees, print `paper_shell_flat`.
+- Pull the trees out through the open bottom. The roof can stay rough inside, but scrape the undersides of the ledges and screw blocks flat.
 
 **Chassis.** Only `chassis_rear` needs support: the lap tongue, 12 mm long, hangs 1 mm above the bed. Scrape its face flat
 before gluing. The one-piece chassis has no lap, so it needs nothing.
@@ -169,13 +155,13 @@ before gluing. The one-piece chassis has no lap, so it needs nothing.
 **Assembled cars.** Turn them 45 degrees to fit the bed. Many supports stand on the seats and floor and stay inside for good, in view
 through the windows. With "on build plate only", some overhangs get no support at all.
 
-**ABS.** `A_shell_rear` and `chassis_rear` were also sliced in Bambu ABS with the 0.4: the supports are the same. The profile does not
+**ABS.** `chassis_rear` was also sliced in Bambu ABS with the 0.4: the supports are the same. The profile does not
 accept the Cool Plate; use the Textured PEI plate.
 
 | With these supports | 0.4 mm nozzle | 0.2 mm nozzle |
 |---|---|---|
-| `shell` | 59-60 g, 5.6 h | 53 g, 12 h |
-| `shell_front` / `shell_rear` | 29 g, 2.8 h / 33 g, 3.0 h | 25-26 g, 5.7-6 h / 28 g, 6.3 h |
+| `shell` | 41 g, 2.5 h | 41 g, 7.2 h |
+| `shell_front` / `shell_rear` | 20 g, 1.3 h / 22 g, 1.3 h | 20 g, 3.6 h / 22 g, 3.9 h |
 | `paper_shell` | 61-62 g, 4.6-4.8 h | 54 g, 11 h |
 | `chassis` | 22 g, 1 h | 20 g, 3 h |
 | `truck`, each | 2.7 g, 15 min | 2.6 g, 35 min |

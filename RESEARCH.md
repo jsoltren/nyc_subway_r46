@@ -198,19 +198,20 @@ Neither has been tried in the printed truck.
 within 8 pixels). Scale is from the bottom of the window glass (85" ATR), checked against two poles from floor to ceiling, which
 agree within 0.1". Eye height comes out at 106.7", level with the window bars, as the photo shows.
 
-| Item | Measured | `shell_ceiling` | `ceiling` |
-|---|---|---|---|
-| Main ceiling, ATR | 136.5" +/- 1.5" | 135" | 132.5" |
-| Light strip, half width | 4.8" | not shown | 4.8" |
-| Air diffuser slots, from center | 13" to 19" | not shown | two per side, 13.5" and 19" |
-| Coves start, from center | about 39" | 39" | 36.5" |
-| Lower ceiling at the ends, ATR | about 130" (from [v4], rougher) | 130" | 128" |
+| Item | Measured | Model |
+|---|---|---|
+| Main ceiling, ATR | 136.5" +/- 1.5" | 135" |
+| Light strip, half width | 4.8" | not shown |
+| Air diffuser slots, from center | 13" to 19" | not shown |
+| Coves start, from center | about 39" | 39" |
+| Lower ceiling at the ends, ATR | about 130" (from [v4], rougher) | 130" |
 
 **Layout [v4] [t]:** the light strip is in lengths of about 97"; six fit between the two ends. The coves carry advertisement cards with a
 continuous lamp strip below them. Just before the last door the ceiling drops, behind a curved panel, to a plain flat one with no center
 light. [v4] shows this clearly at the No. 1 end of a B car, and in the distance at the No. 2 end. In the A car's cab it is assumed (G).
-- The model's ceilings sit lower than the real one because a 1.3 mm shell is 4.5" thick at this scale.
-- Simplified: flat instead of slightly arched, flat coves instead of curved ones, two diffuser slots instead of several. Overhead
+- The ceiling is part of the detailed shell, solid up to the roof. Its middle is printed as a bridge, so it is plain: anything raised or
+  engraved there would sag. The coves only have the seams between the cards, as a groove for the lamps would need supports.
+- Simplified: flat instead of slightly arched, flat coves instead of curved ones. Overhead
   rails and the vertical poles on the seat backs are still left out.
 
 ## Seating, checked against video [v4]
