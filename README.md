@@ -88,6 +88,23 @@ part of the tray. **Left and right are always as seen facing forward**, toward t
 | Pair of seats with an end panel | all full and `_rear` interiors | No. 2 end, right |
 | Tall solid block: the equipment locker | all full and `_rear` interiors | No. 2 end, left |
 
+**If the seats look short, count the loose pieces too.** In the files the tray alone shows 68 seats for the A car and 70 for
+the B car, and the seats at the ends seem to be missing. They are the loose pairs beside the tray:
+
+| Seats | On the tray | On loose pieces | Total |
+|---|---|---|---|
+| A car, No. 1 end, behind the cab | 4 | 0 | 4 |
+| A car, between the first and last doors | 60 | 0 | 60 |
+| A car, No. 2 end | 4 | 2 | 6 |
+| **A car** | **68** | **2** | **70** |
+| B car, No. 1 end | 6 | 4 | 10 |
+| B car, between the first and last doors | 60 | 0 | 60 |
+| B car, No. 2 end | 4 | 2 | 6 |
+| **B car** | **70** | **6** | **76** |
+
+At the No. 1 end of the B car, each side has three seats along the wall, then a pair with its back to the end wall beside the
+door. At the No. 2 end of both cars, each side has two seats along the wall, with one pair on the right and the locker on the left.
+
 The console, tall panel and locker each stand above a matching foot on the tray. All four pieces are for looks only and can
 be left out.
 
