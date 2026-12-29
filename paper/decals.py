@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Printed paper sides and fronts for the plain R46 shells (part="paper_shell*" in r46.scad).
 
-    python3 paper/decals.py [first car of the set, default 6194]
+    python3 paper/decals.py [first car of the set, default 6194] [--cut COLOR] [--cut-width POINTS]
+
+COLOR is a name (darkgray, gray, lightgray, black, magenta) or a hex value such as 404040. The
+default, dark gray, hardly shows if the knife strays a little; magenta is easier to follow.
 
 Writes paper/R46_decals_<first>.pdf: two US Letter landscape pages, HO 1:87.1, print at 100%.
 Needs only pycairo.
@@ -10,7 +13,7 @@ Drawing units are prototype inches. On the sides x runs along the car from the N
 r46.scad and z is height above rail. The body is not a box, so everything is unrolled: lengths
 are measured along the surface of the shell.
 """
-import bisect, math, os, re, sys
+import argparse, bisect, math, os, re, sys
 import xml.etree.ElementTree as ET
 import cairo
 
@@ -88,7 +91,12 @@ SIDE_LEN = L - 2*SIDE_X0
 # ---- Colours follow the 2021 paper model ----
 BODY, GLASS, FRAME = (.842, .827, .833), (.415, .447, .482), (.77, .77, .765)
 INK, SHADE, LIGHT = (.07, .07, .08), (.55, .54, .55), (.95, .945, .95)
-CUT = (.9, 0, .6)                                # cut lines, magenta
+CUTS = {"darkgray": (.25, .25, .25), "gray": (.5, .5, .5), "lightgray": (.75, .75, .75), "black": (0, 0, 0), "magenta": (.9, 0, .6)}
+CUT, CUT_W = CUTS["darkgray"], .2                # cut lines: color, and width in points; set by --cut and --cut-width
+def color(txt):
+    if txt.lower() in CUTS: return CUTS[txt.lower()]
+    if re.fullmatch(r"#?[0-9a-fA-F]{6}", txt): return tuple(int(txt[-6:][i:i+2], 16)/255 for i in (0, 2, 4))
+    raise argparse.ArgumentTypeError(f"{txt}: use {', '.join(CUTS)} or six hex digits")
 RED, YELLOW, LAMP = (.93, .05, .05), (.99, .8, .04), (1, .92, .72)
 
 class Pen:
@@ -237,8 +245,8 @@ def side(c, num, has_cab, k):
     c.restore()
     # slots for the door thresholds, with 0.15 mm of play
     m = .15 * SCALE/25.4; t = .8 * SCALE/25.4
-    for d in DOORS: p.rrect(d, FLOOR - t/2, DW+5+2*m, t+2*m); p.fill((1, 1, 1), True); p.stroke(CUT, .2)
-    out.poly(shape); p.stroke(CUT, .2)
+    for d in DOORS: p.rrect(d, FLOOR - t/2, DW+5+2*m, t+2*m); p.fill((1, 1, 1), True); p.stroke(CUT, CUT_W)
+    out.poly(shape); p.stroke(CUT, CUT_W)
     c.restore()
     for x, y, dx, dy in ((0, 0, -1, 1), (SIDE_LEN*IN, 0, 1, 1), (0, -rise(Z_SH)*IN, -1, -1), (SIDE_LEN*IN, -rise(Z_SH)*IN, 1, -1)): crop(c, x, y, dx, dy)
 
@@ -296,7 +304,7 @@ def front(c, route="R"):
     for k in (-1, 1):
         for z in (52, 70.5, 93): p.rrect(k*(edge(z)-.8), z, 2.4, 5); p.both(FRAME, .4)
     c.restore()
-    p.poly(out); p.stroke(CUT, .2)
+    p.poly(out); p.stroke(CUT, CUT_W)
     c.restore()
 
 # Blind-end door: rdoor_2d() and storm_win_2d() in r46.scad. The paper is 0.15 mm smaller all round.
@@ -308,10 +316,10 @@ def end_door(c):
     def outline(): p.rrect(0, sum(RD_Z)/2, RD_W - 2*RD_PLAY, RD_Z[1]-RD_Z[0] - 2*RD_PLAY, 2.5)
     outline(); p.fill(BODY)
     p.rrect(0, 105, 26, 40.5, 4.2); p.both(FRAME, .5); p.rrect(0, 105, 23.5, 38, 3); p.both(GLASS, .4)
-    # handles, as on the cab end's storm door
-    p.line([(-14, 81), (-7.5, 81)], INK, 1); p.rrect(-13.2, 81, 2.2, 5.5, .3); p.stroke(INK, .35)
-    p.line([(-13, 71), (-7.5, 71)], INK, 1); p.rrect(-13, 71, 2.6, 2.8, .3); p.stroke(INK, .35)
-    outline(); p.stroke(CUT, .2)
+    # upright pull handle on two feet, near the left edge
+    for z in (76, 82): p.rrect(-12.5, z, 2.6, 1.8, .3); p.both(FRAME, .35)
+    p.line([(-12.5, 76), (-12.5, 82)], INK, 1.3); p.line([(-12.5, 76), (-12.5, 82)], (.85, .85, .85), .6)
+    outline(); p.stroke(CUT, CUT_W)
     c.restore()
 
 def note(c, x, y, txt, size=6.5, bold=False):
@@ -319,7 +327,12 @@ def note(c, x, y, txt, size=6.5, bold=False):
     c.set_font_size(size); c.set_source_rgb(0, 0, 0); c.move_to(x, y); c.show_text(txt)
 
 def main():
-    first = int(sys.argv[1]) if len(sys.argv) > 1 else 6194
+    global CUT, CUT_W
+    ap = argparse.ArgumentParser(description="Printed paper sides, fronts and end doors for the plain R46 shells.")
+    ap.add_argument("first", nargs="?", type=int, default=6194, help="first car of the set (default 6194)")
+    ap.add_argument("--cut", type=color, default=CUT, metavar="COLOR", help=f"cut line color: {', '.join(CUTS)} or hex (default darkgray)")
+    ap.add_argument("--cut-width", type=float, default=CUT_W, metavar="POINTS", help=f"cut line width in points (default {CUT_W})")
+    a = ap.parse_args(); first, CUT, CUT_W = a.first, a.cut, a.cut_width
     # Overhauled cars: 4-car sets A-B-B-A, even numbers have cabs, lowest number divisible by 2 but not 4
     if first % 4 != 2 or not 5482 <= first <= 6202: sys.exit("4-car sets start at 5482, 5486, ... 6202")
     cars = [(first, True), (first+1, False), (first+3, False), (first+2, True)]
@@ -348,11 +361,11 @@ def main():
         tx, ty = x0 + 80*MM, y + 6*MM
         for i, t in enumerate((
             "Check the ruler first: 100 mm must measure 100 mm. Print with scaling off.",
-            "Cut on the magenta lines. Sides: also cut out the four slots for the door thresholds. The ends lean slightly.",
+            "Cut along the thin outlines. Sides: also cut out the four slots for the door thresholds. The ends lean slightly.",
             "Glue sides first, skirt edge level with the bottom of the shell; slots set the position along the car.",
             "Roll the ends round the bonnet corners. Front: fit the notch over the platform.",
             "The front overlaps nothing: its side edges meet the side papers just behind the corners.",
-            "End doors go in the recesses at the blind ends, handles at the left. They are cut a little small on purpose.",
+            "End doors go in the recesses at the blind ends, handle at the left. They are cut a little small on purpose.",
             "The roof and the rest of the blind ends stay bare. Color the cut paper edges with a gray marker before gluing.")): note(c, tx, ty + i*3.4*MM, t, 6.2)
         ry = ty + 25*MM
         for i in range(101):

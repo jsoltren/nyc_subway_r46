@@ -59,7 +59,22 @@ Two photos, 6144 [d] and 5710 [f], fit the doors to within 1.5 px and agree with
 - **Front (M, d):** face bowed in plan, about 8" from center to window edge. Forehead starts just above the
   windows (127") and curves back about 25" to full roof height. Roof is a true arc, 12" rise over 9'.
 - **Blind end (M, d) [i] [j]:** same bowed plan, but the end wall runs higher (133") before a tighter curve.
-  Storm door sits back in its opening; the datasheet gives no depth, 4" is an estimate (G).
+  Storm door sits back 10" in its opening [u] [w] (see below).
+- **Blind-end handles (M) [u] [w]:** a camera was fitted to each photo from the side doors, windows and mouldings (typical error
+  1.5 pixels in [w], 4 in [u]). Left and right as seen by someone facing that end. Inches off center and ATR:
+
+  | Part | [w] | [u] | Model |
+  |---|---|---|---|
+  | Grab rail, left of the door only: feet | 19 off; 76.7 and 93.5 | 19 off; 77.1 and 94.7 | relief 20.2 off, 77.3 to 94.3 |
+  | Brackets above and below it | 99.5, 70.3 | 101.8, 73.9 | 100, 71.5 |
+  | Three chain brackets, right of the door | 18.5 off; 75.0, 87.1, 98.9 | 17.8 off; 75.7, 87.8, 100.2 | 19.3 off; 75.3, 87.5, 99.5 |
+  | Upright pull handle on the storm door, near its left edge | 12 off, 75.8 to 80.7 | 13.6 off, 75.7 to 83 | 12.5 off, 75.75 to 82.25 |
+  | Recess of the storm door | 10.1" | 8.9" to 10.2" | 10" |
+
+  The model had a grab rail on both sides and no handle on the door. Both photos show the No. 2 end of an A car; the B car's two
+  ends are identical to it (confirmed by the owner of this model), so the handles are on the viewer's left at each. Left out: the three chains with their
+  center strap, and the thin rod beside the grab rail that they hook onto.
+- The same fits put the top of the end door opening near 124" ATR, where the model has 129.7". Not changed: it needs a better photo.
 - **Platform (M) [k] [l]:** about 48" wide, front edge bowed (about 60" radius), three flanges, tread-plate
   top with slightly lower pads at each side. Same at both ends.
 - Mouldings wrap the bonnet at 54.7" and 74". Three hose brackets per corner at about 52", 70" and 93".
@@ -91,8 +106,8 @@ are blind (B); the datasheet [4] says the same. The lowest number of a set divid
   before paper thickness. Slots match the thresholds within 0.1" (0.03 mm). Not checked: a real print and glue-up.
 - The roof grilles and recessed blind-end doors are the detailed shell's own parts, but these doors have no window,
   so that a decal can go on them. The grilles are on the roof shoulder, above the top edge of the side paper.
-- End door decals: size and window from the detailed shell. No straight-on photo of a blind end door was found, so the
-  two handles are copied from the cab end's storm door (G).
+- End door decals: size and window from the detailed shell. The pull handle follows
+  [u] and [w], see "Ends".
 - The plain shells pass the same chassis, insertion and joint checks as the detailed ones.
 
 ## Interior
@@ -117,6 +132,7 @@ having 3 along the wall, 2+2 crosswise back to back, 3 along the wall; 2 seats e
 | Seat pitch 17", 15.4" at the No. 2 end | keeps the benches clear of the screw blocks |
 | Seats have solid 45 degree bases; the real ones are cantilevered | prints without supports |
 | Floor is 0.5 mm (1.7") high | the tray lies on the chassis floor |
+| End seats and locker 0.5" to 1.8" further from the end wall than first drawn | clears the 10" door recess |
 | Overhead rails and seat-end poles left out | too thin; for lights and ads see Ceiling |
 
 ### Cab, from videos
@@ -256,7 +272,7 @@ OpenSCAD 2021.01: it rejects them, then reports "empty", which looks like a pass
 ## Open questions, most useful first
 1. What the underfloor boxes are, and where the battery, static converter (A) and compressor (B) sit. A photo from below
    would settle most of it.
-2. Depth of the end door recess.
+2. Height of the blind-end door opening: a straight-on photo would settle it.
 3. Whether the destination sign position is the same on B cars (assumed from the datasheet drawing).
 4. Cab: the operator's seat mounting.
 5. B car floor plan at the No. 2 end (locker and seats). The No. 1 end is settled by [v4].
@@ -304,6 +320,8 @@ On nycsubway.org, linked from [3]:
 - [k] image 5802, platforms from above
 - [l] image 5803, platforms and end door from the side
 - also image 71165 (car 5496), front three-quarter
+- [u] image 110384, No. 2 end of an A car in the shop (photo copyright 2010 John Dooley)
+- [w] image 120268, No. 2 end of car 936 on a flat car, as delivered
 
 nycsubway.org's robots.txt disallows `/perl/show` and `/perl/showpix` to automated tools. Only the wiki
 page and image files it shows were fetched, with pauses. Browse the gallery by hand for more.

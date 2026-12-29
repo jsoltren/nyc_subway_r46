@@ -39,7 +39,7 @@ All have the same outline and couple together, so they can be mixed in a train. 
 All have `_front` and `_rear` halves too.
 - **`shell`** has the real car's sloped advertisement panels and lower end ceilings, solid up to the roof. The slopes hold up the middle,
   which is then a 23 mm bridge (27 mm at the ends), so the middle is plain: no light strip or air diffusers. Turn on tree supports with "Support critical regions only" and "On build plate only":
-  only the screw blocks and end platforms get any, 1.5-3.5 mm tall.
+  only the screw blocks, end platforms and end door floors get any, 1.5-3.5 mm tall.
 - **`shell_filled`**: the same support settings. The panes are set back 0.4-0.8 mm, to paint or cover with film.
 - **The flat ones** print with 2 walls and 8% infill. The figures above are without supports. They stand on the bottom of the skirt and end
   platforms. Inside that, the bottom is recessed 3.6 mm, up to floor level, in the shape and with the four screw holes of the hollow
@@ -57,14 +57,15 @@ All have `_front` and `_rear` halves too.
 outline and mounts, but with smooth, closed sides and cab front for printed paper, which is glued on.
 The roof and blind ends stay bare plastic, so they keep the air conditioning grilles and the recessed
 end doors: one on the A car, two on the B car. Those doors are closed and smooth, for the end door
-decals: the recess is 9.3 x 23.9 mm, and the paper is 0.15 mm smaller all round. The doors need no supports: the top of the recess is a 9.3 mm bridge,
-1.2 mm deep. The roof and end platforms still do (see "Supports"): there is no ceiling inside, as it could not be seen.
+decals: the recess is 9.3 x 23.9 mm, and the paper is 0.15 mm smaller all round. The doors sit 2.9 mm back. The top of the recess is a 9.3 mm bridge that
+needs no supports. The roof and end platforms still do (see "Supports"): there is no ceiling inside, as it could not be seen.
 
 `paper/R46_decals_6194.pdf` is a complete A-B-B-A set, **6194-6195-6197-6196**, on two US Letter
-landscape sheets. Print at 100% and check the ruler on the sheet. Cut on the magenta lines, cut the
+landscape sheets. Print at 100% and check the ruler on the sheet. Cut along the thin outlines, cut the
 slots for the thresholds, glue the sides first, then the front and the end doors. For another set:
 
     python3 paper/decals.py 5482      # needs pycairo; writes paper/R46_decals_5482.pdf
+    python3 paper/decals.py 5482 --cut magenta --cut-width 0.3
 
 The route (R, Broadway Local) comes from the 2019-2021 sheets: `lcd_R_broadway_local.png` for the
 sides, and the letter in `front()` for the cab. One set needs 2 A shells and 2 B shells.
@@ -178,8 +179,8 @@ except the truck.
 
 Leave the other support settings at the profile's defaults, including the threshold angle.
 
-**Detailed shells.** The built-in ceiling holds up the roof, so the only supports are 1.5-3.5 mm tall, under the end platforms and the four screw
-blocks. Scrape the blocks flat afterwards: the chassis seats against them.
+**Detailed shells.** The built-in ceiling holds up the roof, so the only supports are 1.5-3.5 mm tall, under the end platforms, the four screw
+blocks and the floor of the recessed end doors. Scrape the blocks and that floor flat afterwards: the chassis seats against them.
 - Do turn on "Support critical regions only": without it the slicer also props up parts that can bridge, and `A_shell` takes 5.0 h instead
   of 2.5 h with the 0.4, or 11.4 h instead of 7.2 h with the 0.2.
 - With no supports at all, Bambu Studio warns of a floating cantilever.
@@ -197,7 +198,7 @@ or 35 minutes with the 0.2.
 
 **Paper shell.** The trees hold up the whole roof, with the 0.4 nozzle about 40% of the plastic and half of the printing time.
 - Do not use "Support critical regions only" on this one: it leaves the roof unsupported. To avoid the trees, print `paper_shell_flat`.
-- Pull the trees out through the open bottom. The roof can stay rough inside, but scrape the undersides of the ledges and screw blocks flat.
+- Pull the trees out through the open bottom. The roof can stay rough inside, but scrape the undersides of the ledges, screw blocks and end door floors flat.
 
 **Chassis.** Only `chassis_rear` needs support: the lap tongue, 12 mm long, hangs 1 mm above the bed. Scrape its face flat
 before gluing. The one-piece chassis has no lap, so it needs nothing.
@@ -233,6 +234,6 @@ Main dimensions are from an NYCT datasheet; other detail is measured from photos
   `docs/chassis_labels.py` redraws it from the STLs.
 - Underfloor equipment is placed from side photos, to about 10 in on the real car. The grids and air tank are certain;
   what most of the boxes are is not. A and B cars share one chassis, although the real ones differ somewhere.
-- Guessed: how far the underfloor boxes reach inward, traction motors, depth of the end door recess.
+- Guessed: how far the underfloor boxes reach inward, traction motors.
 - Left smooth for decals: route sign, destination signs, car numbers, MTA roundel.
 - Left out: safety chains, spring hoses, wipers, tread-plate texture. Brackets are there.

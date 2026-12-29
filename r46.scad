@@ -68,6 +68,7 @@ z_coup  = 11.52;                    // coupler box seat, mm: Kadee-type box near
 trucks  = [(L-truck_c)/2, (L+truck_c)/2];
 x_scr   = 9;                        // shell screws, mm from each end
 function is_cab(end) = car=="A" && end==0;
+function viewer_left(end) = end==0 ? 1 : -1;                 // sign of y at the left of someone facing that end
 
 // ================= Body envelope =================
 // The body is the hull of points lying on three surfaces per end: the bowed
@@ -134,7 +135,8 @@ module face_win_2d(k) scale([k,1]) offset(s(3)) offset(-s(3))
 module storm_2d() translate([0,s(87.75)]) rrect(s(32), s(80.5), s(2.5));                    // cab end, flush
 module storm_win_2d(end) translate([0, s(is_cab(end)?104:105)]) rrect(s(23.5), s(is_cab(end)?40:38), s(3));
 module rdoor_2d() translate([0,s(88.7)]) rrect(s(32), s(82), s(2.5));                       // blind end, recessed
-rdoor_in = 1.2;                     // mm the blind-end door sits back (about 4")
+rdoor_in = s(10);                   // the blind-end door sits back 10" [P]
+rdoor_t = .8;                       // thickness of that door, mm
 module sides_open_2d() {
   for (d=doors) translate([s(d),0]) door_2d();
   for (w=wins)  translate([s(w),0]) win_2d();
@@ -208,10 +210,17 @@ module end_trim(end) {
     union() {
       at_end(end) for (k=[-1,1], z=[52,70.5,93])
         translate([s(antic+12.5), k*s(57), s(z)]) cube([s(6), s(18), s(5)], center=true);
-      on_end(end) for (k=[-1,1]) {
-        rail = !cab || k==1;            // operator's side has the grab rail, the other the hinges
+      if (cab) on_end(end) for (k=[-1,1]) {
+        rail = k==1;                    // operator's side has the grab rail, the other the hinges
         for (z=rail ? [76,98] : [70.5,84,101]) translate([k*s(20),s(z)]) square([s(3),s(4)], center=true);
         if (rail) translate([k*s(20),s(87)]) square([line,s(22)], center=true);
+      }
+      else on_end(end) {                // blind end: grab rail at the viewer's left only, chain brackets [P]
+        l = viewer_left(end);
+        translate([l*s(20.2),s(85.8)]) square([line,s(17)], center=true);
+        for (z=[77.3,94.3]) translate([l*s(19.2),s(z)]) square([s(2)+line,line], center=true);
+        for (z=[71.5,100]) translate([l*s(19.8),s(z)]) square([s(3),s(3.5)], center=true);
+        for (z=[75.3,87.5,99.5]) translate([-l*s(19.3),s(z)]) square([s(3),s(3.5)], center=true);
       }
     }
   }
@@ -237,8 +246,8 @@ module apron_cut(end)
 module back(end, d) translate([end==0 ? d : -d, 0, 0]) children();
 module rear_door(end, window=true) difference() {
   intersection() {
-    difference() { body(-.3); back(end, rdoor_in) body(-1, 20); }
-    on_end(end) offset(.9) rdoor_2d();
+    difference() { body(-.3); back(end, rdoor_in) body(-rdoor_t, 20); }
+    on_end(end, 10) offset(.9) rdoor_2d();
     translate([-5,-50,s(z_floor)+.01]) cube([s(L)+10,100,100]);           // clear the chassis
   }
   difference() { on_end(end) rdoor_2d(); back(end, rdoor_in) body(0, 20); }
@@ -248,6 +257,16 @@ module rear_door(end, window=true) difference() {
       on_end(end, 10) offset(line) storm_win_2d(end); back(end, rdoor_in) body(-.3, 20);
     }
   }
+}
+// Floor of the recess, carried across to the screw blocks: they get supports, so it does not print in mid-air
+module door_sills() for (n=[0,1]) if (!is_cab(n)) intersection() {
+  body(-wall+.2, 20);
+  at_end(n) translate([0,-9.1,s(z_floor)]) cube([6.6, 18.2, .5]);
+}
+// Upright pull handle on that door, by its viewer's left edge [P]
+module door_pull(end) intersection() {
+  back(end, rdoor_in) difference() { body(.5); body(-.2); }
+  on_end(end) translate([viewer_left(end)*s(12.5), s(79)]) square([.5, s(6.5)], center=true);
 }
 // Air conditioning grilles: on the roof shoulders behind each bonnet, four per car
 module grille(x, k) difference() {
@@ -268,6 +287,7 @@ module mounts() {
     body(-wall+.2, 20);
     for (x=[0, s(L)-13], y=[-30,9]) translate([x, y, s(z_floor)]) cube([13, 21, 3.5]);   // open behind the storm door
   }
+  door_sills();
 }
 module screw_holes()
   for (x=[x_scr, s(L)-x_scr], k=[-1,1]) translate([x, k*11, s(z_floor)-e]) cylinder(d=screw_pilot, h=5);
@@ -300,7 +320,7 @@ module shell_body() difference() {
       for (n=[0,1]) { end_cuts(n); apron_cut(n); if (!is_cab(n)) on_end(n) rdoor_2d(); }
       grilles();
     }
-    for (n=[0,1]) if (!is_cab(n)) rear_door(n);
+    for (n=[0,1]) if (!is_cab(n)) { rear_door(n); door_pull(n); }
     // recessed door leaves
     difference() {
       intersection() { body(-.6); both_sides() for (d=doors) translate([s(d),0]) offset(.15) door_2d(); }
@@ -531,14 +551,14 @@ module end_zone(n, x=x_end) translate([n==0 ? -5 : s(L)-x, -50, 0]) cube([x+5, 1
 // clearance round the screw blocks and the recessed doors, holes over the coupler screws
 module interior_cuts() at_floor() {
   for (n=[0,1], k=[-1,1]) translate([n==0?-1:s(L)-x_end, k>0?8.75:-28.75, -1]) cube([x_end+1, 20, 5]);
-  for (n=[0,1]) if (!is_cab(n)) translate([n==0?-1:s(L)-5.4, -5.8, -1]) cube([6.4, 11.6, 5]);
+  for (n=[0,1]) if (!is_cab(n)) translate([n==0?-1:s(L)-7.1, -9, -1]) cube([8.1, 18, 5]);
   for (x=[9, s(L)-9]) translate([x,0,-1]) cylinder(d=2.6, h=3);
   for (p=poles) translate([s(p[0]),s(p[1]),-1]) cylinder(d=.65, h=3);   // stanchions: 0.5 mm wire
 }
 // Everything that stands on the floor, before it is divided into tray and corner pieces
 module furniture() {
   e0 = 25; e1 = 25+scr*scale_ratio/25.4;                      // door edge; far face of the windscreen
-  x_lock = L-44;                                             // equipment locker
+  x_lock = L-44.8;                                            // equipment locker
   if (car=="A") cab();
   intersection() {
     body(-wall-1.25, 20);
@@ -553,11 +573,11 @@ module furniture() {
       for (k=[-1,1]) {
         bench(doors[3]+e1, 2, k, 15.4);                      // a little narrow, to clear the screw blocks
         if (car=="A") bench(x_blk, 2, k);
-        else { bench(doors[0]-e1-3*seat_w, 3, k); pair(23, 1, k); }
+        else { bench(doors[0]-e1-3*seat_w, 3, k); pair(23.5, 1, k); }
       }
       // No. 2 end: a pair against the end wall, and an equipment locker across from it
-      pair(L-21.5, -1, 1);
-      at_floor(x_lock) translate([0,-yw,0]) cube([s(L-21.5-x_lock), s(34), s(80)]);
+      pair(L-23.3, -1, 1);
+      at_floor(x_lock) translate([0,-yw,0]) cube([s(L-23.3-x_lock), s(34), s(80)]);
     }
   }
 }
@@ -568,7 +588,7 @@ module tray() difference() {
       body(-wall-.3, 20);
       at_floor() {
         translate([0,-yw,0]) cube([s(L), 2*yw, i_fl]);
-        translate([s(L-44), -8.7, 0]) cube([s(22.5), 8.7-yw+s(34), h_blk-.05]);     // foot of the locker
+        translate([s(L-44.8), -8.7, 0]) cube([s(21.5), 8.7-yw+s(34), h_blk-.05]);     // foot of the locker
       }
     }
     if (car=="A") {
@@ -737,6 +757,7 @@ module closed_body(bores=true) {
     }
     grilles();
   }
+  for (n=[0,1]) if (!is_cab(n)) door_pull(n);
   for (k=[-1,1], i=[0:2]) let(sign = i==(k<0?0:2)) intersection() {       // window bars and sign boxes, as on the open shell
     difference() { body(sign ? -.55 : -.2); body(-1.1, 20); }
     one_side(k) translate([s(wins[i]), 0]) intersection() {
@@ -764,7 +785,7 @@ module shell_filled() difference() {
         }
         above(135, 130, 36, 1);                               // 45 degree coves: nobody sees them
         for (n=[0,1]) if (!is_cab(n)) intersection() {       // the recessed door
-          difference() { on_end(n) offset(1.2) rdoor_2d(); back(n, rdoor_in) body(-1.4, 20); }
+          difference() { on_end(n, 10) offset(1.2) rdoor_2d(); back(n, rdoor_in) body(-1.4, 20); }
           translate([-5,-50,s(z_floor)+.01]) cube([s(L)+10,100,100]);
         }
       }
@@ -773,6 +794,7 @@ module shell_filled() difference() {
       body(-wall+.2, 20);
       for (x=[0, s(L)-13], y=[-30,9]) translate([x, y, s(z_floor)]) cube([13, 21, 3.5]);
     }
+    door_sills();
   }
   screw_holes();
 }
