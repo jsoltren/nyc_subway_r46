@@ -162,16 +162,16 @@ def path_ops(d):
 ROUNDEL = svg_paths(os.path.join(HERE, "roundel.svg"))
 LCD = cairo.ImageSurface.create_from_png(os.path.join(HERE, "lcd_R_broadway_local.png"))
 
-def roundel(p, x, z, d):
+def roundel(p, x, z, d, disc=(.93, .93, .93), rim=INK):
     # disc in roundel.svg: centre (374.83, 476.86), radius 269.17
     c = p.c; c.save(); h, v = p.pt(x, z); k = d / 538.33
-    c.arc(h, v, d/2, 0, 7); c.set_source_rgb(.93, .93, .93); c.fill()
+    c.arc(h, v, d/2, 0, 7); c.set_source_rgb(*disc); c.fill()
     c.translate(h, v); c.scale(k, k); c.translate(-374.83, -476.86); c.set_source_rgb(0, 0, .6)
     for m, ops in ROUNDEL:
         c.save(); c.transform(m)
         for op, q in ops: {"M": c.move_to, "L": c.line_to, "C": c.curve_to, "Z": c.close_path}[op](*q)
         c.restore(); c.fill()
-    c.restore(); c.arc(h, v, d/2, 0, 7); p.stroke(INK, .35)
+    c.restore(); c.arc(h, v, d/2, 0, 7); p.stroke(rim, .35)
 def flag(p, x, z, w, k=-1):
     """Stars at the viewer's left on both sides of the car, as on the 2021 sheets."""
     h = w/1.9; m = -k; x0, z1 = x - w/2, z + h/2

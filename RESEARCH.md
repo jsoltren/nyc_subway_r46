@@ -110,6 +110,16 @@ are blind (B); the datasheet [4] says the same. The lowest number of a set divid
   [u] and [w], see "Ends".
 - The plain shells pass the same chassis, insertion and joint checks as the detailed ones.
 
+## Waterslide decals
+- **Front route sign (M) [a]** and photos of a W and an S train: circle about 17" across, centered about 104" ATR. Yellow routes have a black letter. The real sign
+  box shows faintly inside the dark glass; the decal is plain black.
+- **Side signs (M) [g] [h]:** dot matrix LCDs, not LEDs: black dots on lit yellow. A tile for the route, about 3.9" x 6.4", then a strip about 37" x 3.5" with room for
+  15 characters of 5 x 7 dots, both off center toward the viewer's right. Shorter texts are centered.
+- [h] shows BROADWAY LOCAL on a W, and a 2018 photo shows it on an R, so all the signs say that. [g] shows that they can also give the destination.
+- Flag and roundel: the same art and positions as the paper sides.
+- Checked on the STLs: the medium front decal has 0.2 mm all round at every height, measured along the curved floor of the recess; the sign boxes are 16.77 mm wide
+  and the decals 16.37; nothing raised under the logos, numbers or flags. Not checked: a real print.
+
 ## Interior
 **Layout (D):** NYCT Operations Planning published a gridded floor plan of the 75' car [7]. It is generic, and its
 No. 2 end (locker, crosswise pair, 2 seats each side) is **wrong for the R46**: photo [x] of car 5617 shows a "2" on the end wall and

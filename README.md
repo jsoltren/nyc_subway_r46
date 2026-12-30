@@ -77,6 +77,28 @@ All have `_front` and `_rear` halves too.
     into the body. The couplers need the chassis.
   - Glue the halves over two pins of 1.75 mm filament, 15 mm long.
 
+## Decals for the detailed shells
+`paper/R46_waterslide_6194.pdf` is one US Letter sheet of waterslide decals for a four-car R train, **6194-6195-6197-6196**, with
+spares of everything. It fills the top half of the page, so the rest of the film can be used again. For another set:
+
+    python3 paper/decal_sheet.py 5482      # needs pycairo; writes paper/R46_waterslide_5482.pdf
+
+Print it on **white** film: the car numbers and logos need the white, and the yellow would be dull on clear film. Use the printer's finest setting
+(the dots of the side signs are 0.1 mm) and no scaling; print on plain paper first, check the ruler, and try the cut pieces on the shell. Seal
+inkjet prints with clear varnish before wetting them. A coat of gloss varnish on the plastic helps the decals to lie down over the layer lines.
+Black pieces have no cut line: cut along the edge of the black, and touch up white edges with a black marker.
+
+| Decal | Per car | Where |
+|---|---|---|
+| Front route sign, black with the R | 1, A cars only | In the recess at the right of the cab front, slanted edge outward. Three sizes, 0.1, 0.2 and 0.35 mm smaller all round than the recess: try the medium one first |
+| Side sign | 2 | On the solid box in the top of the sign window, round corners up. On the side with the cab at your left it is the window nearest the cab; on the other side, the farthest from it. B cars the same, from the No. 1 end |
+| MTA logo | 2 | Between the No. 1 end and the first doors: 5.5 mm from the door frame, 1.2 mm below the small light housing |
+| Car number | 4 | All 1.5 mm below the drip rail. One just past the first doors from the No. 1 end, 0.2 mm from the frame; one past the last doors, 1.9 mm from the frame |
+| US flag | 2 | 0.4 mm below the car number past the last doors, lined up with it. Stars at your left on both sides of the car |
+
+The paper sheets below show the same positions at full size. The side signs all say BROADWAY LOCAL; the text is
+`SIDE_TEXT` in the script, up to 15 characters.
+
 ## Paper-sided version
 `paper_shell` (or `paper_shell_front` + `paper_shell_rear`) replaces the detailed shell: the same
 outline and mounts, but with smooth, closed sides and cab front for printed paper, which is glued on.
@@ -278,5 +300,5 @@ Main dimensions are from an NYCT datasheet; other detail is measured from photos
 - Underfloor equipment is placed from side photos, to about 10 in on the real car. The grids and air tank are certain;
   what most of the boxes are is not. A and B cars share one chassis, although the real ones differ somewhere.
 - Guessed: how far the underfloor boxes reach inward, traction motors.
-- Left smooth for decals: route sign, destination signs, car numbers, MTA roundel.
+- Left smooth for decals: route sign, destination signs, car numbers, MTA roundel. See "Decals for the detailed shells".
 - Left out: safety chains, spring hoses, wipers, tread-plate texture. Brackets are there.
