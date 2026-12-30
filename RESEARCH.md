@@ -181,6 +181,18 @@ corner pieces lowered into the blocks) were both reported as collisions. All six
 separate solids per car (three per half). No underside is flatter than 45 degrees except small lips of about 1 mm
 and the 4 mm top of the bulkhead window. Not checked: a real print.
 
+## Screw mounts at the doors (M)
+Not on the real car. A printed car held only at its ends twisted easily until the glue set, so the shell now also has a screw block behind the second and third
+doors of each side, an idea from the LIRR M3 model. Each is 12 x 3.5 mm, from the inside of the door leaf inward, and its top is 7.5 mm below the door windows.
+- **Position:** the M3 has all its screws 12.4 mm from the center line. Here equipment hangs under three of the four doorways, and moving it would spoil its measured
+  positions. So the screws moved (`mid_scr`): left 6.6 mm out at the second door, inboard of the air tank, and 10.5 mm at the third, through a 5.6 mm hole up the
+  large cabinet; right 10.5 mm out and 1.8 mm toward the No. 2 end at the second door, between boxes R4 and R5, and 11.8 mm at the third, in the open. The holes show only from below.
+- **Interior:** the tray is cut out around the blocks with 0.25 mm to spare. The floor is 10.4 mm wide at the second doors and 15.6 mm at the third; the windscreens and seats are untouched.
+- **Flat shells:** four more screw holes in the solid body.
+- **Checked in software,** A and B: chassis, tray and screws in place in all five shells; chassis going in; tray going in at 15 heights in the detailed shell; and a way in from below
+  for a 5 mm screw head and a screwdriver as wide (`check_screws`). No contact. The controls (a 6.5 mm head, screws moved 0.8 mm sideways, the chassis 0.3 mm too high) all collided.
+- **Not checked:** how much stiffer the car gets. That needs a print.
+
 ## Underfloor equipment (M)
 The first chassis had invented boxes. This one is measured from side photos: camera position solved from the door
 sills, door tops and ribs at known places, then each item located on a plane 46-54" from the center line.
@@ -208,6 +220,16 @@ From frames 20302 (6062 photo) and 19325 ("Minor Derailment in Brooklyn", Wikime
 rail, arch over each journal box, slanted pedestal webs, coil springs, shoe beam hung between the journal boxes, conduit along
 the rail. The inboard end has a long horn sloping down; the outboard end a short flat one. The coil positions (19" either side of
 center) are rough. The frame top is 32" instead of about 33" so that the truck can turn under the skirt.
+
+**`truck_clip`:** the same sideframes, without the cups for pointed axles. The real truck's bearings are in the sideframes; here they are on two plates between the
+wheels, which hardly show. They are the bearings of the LIRR M3 model (github.com/jsoltren/lirr_mnr_m3, as of December 30, 2026): bore 0.3 mm over the 3.6 mm axle,
+mouth 0.32 mm under it for 0.25 mm of height. `wheels_solid` and `wheels_hollow` are that model's `wheels` and `wheels_hollow`, vertex for vertex.
+- The plates, the bolster and the motors reach up to the top of the sideframes, 2 mm under the chassis, so that upside down everything but the center plate
+  stands on the bed. Bambu Studio finds no floating regions, and bridges the center plate straight across.
+- Checked in software, with controls that collide: axles turn free in the bearings; the wheelsets come in from below without touching anything but the clips; trucks
+  with either wheelset, screw heads included, swing 12 degrees each way clear of chassis and shell, A and B (`check_clip`, `check_clip_in`, `check_swing` with
+  `gear="solid"` or `"hollow"`, `check_glue`).
+- Not checked: a real print, how the clips feel. The M3's first clips (0.23 mm, a sharp edge) were too loose in print.
 
 ## Guesses and simplifications (G)
 - Most underfloor boxes are not identified, and their depth toward the center of the car is a guess.

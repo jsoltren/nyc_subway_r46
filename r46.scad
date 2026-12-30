@@ -8,7 +8,7 @@
 // Seen from outside at y<0 the cab is on the left; at y>0 it is on the right.
 
 /* [What to render] */
-part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, interior, interior_front, interior_rear, seats, chassis, chassis_front, chassis_rear, truck, wheels, display, shell_filled, shell_filled_front, shell_filled_rear, shell_flat, shell_flat_front, shell_flat_rear, paper_shell_flat, paper_shell_flat_front, paper_shell_flat_rear, spacers, shell_test]
+part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, interior, interior_front, interior_rear, seats, chassis, chassis_front, chassis_rear, truck, wheels, truck_clip, wheels_solid, wheels_hollow, display, shell_filled, shell_filled_front, shell_filled_rear, shell_flat, shell_flat_front, shell_flat_rear, paper_shell_flat, paper_shell_flat_front, paper_shell_flat_rear, spacers, shell_test]
 car  = "A";        // [A:A car (cab), B:B car (no cab)]
 
 /* [Printing] */
@@ -25,6 +25,9 @@ axle_len    = 25.8; // pinpoint axle, tip to tip (about 1.015 in)
 wheel_d     = 9.6;  // 33 in HO wheel tread
 rod_d       = 1.75; // printed display wheels: bore, less clearance. Loose on 0.041" (1.04 mm) lock wire
 hub_out     = 1.0;  // printed display wheels: how far the hub stands out from the face, to center the set in the truck
+clip_grip   = 0.32; // truck_clip: how much narrower than the axle the mouth of its bearings is. More holds the axle tighter; over .4 the clips may break
+axle_fit    = 0.12; // wheels_solid: how much wider than the axle the recess in the back of a wheel is, where it grips
+head_sink   = 0.7;  // wheels_hollow: how far below the face of the wheel the screw head sits
 screw_pilot = 1.7;  // M2 self-tapping
 screw_clear = 2.4;
 screw_head  = 5.6;  // pocket for a 5 mm pan head
@@ -69,6 +72,8 @@ z_cb    = s(z_floor) - floor_t;     // chassis underside, mm
 z_coup  = 11.52;                    // coupler box seat, mm: Kadee-type box near NMRA height
 trucks  = [(L-truck_c)/2, (L+truck_c)/2];
 x_scr   = 9;                        // shell screws, mm from each end
+// and at the second and third doors: [door, mm from its middle, y in mm]. Each is where a screwdriver gets past what hangs under the floor
+mid_scr = [[1,0,-6.6], [1,1.8,10.5], [2,0,-10.5], [2,0,11.8]];
 function is_cab(end) = car=="A" && end==0;
 function viewer_left(end) = end==0 ? 1 : -1;                 // sign of y at the left of someone facing that end
 
@@ -315,10 +320,14 @@ module mounts() {
     body(-wall+.2, 20);
     for (x=[0, s(L)-13], y=[-30,9]) translate([x, y, s(z_floor)]) cube([13, 21, 3.5]);   // open behind the storm door
   }
+  intersection() { body(-wall+.2, 20); mid_blocks(); }
   door_sills();
 }
-module screw_holes()
-  for (x=[x_scr, s(L)-x_scr], k=[-1,1]) translate([x, k*11, s(z_floor)-e]) cylinder(d=screw_pilot, h=5);
+// Screw blocks inside the second and third doors, against the twisting of the body. c: clearance round them
+module mid_blocks(c=0) for (m=mid_scr) scale([1,sign(m[2]),1]) translate([s(doors[m[0]])-6-c, abs(m[2])-3.1-c, s(z_floor)-(c>0?1:0)]) cube([12+2*c, 20, 3.5+(c>0?1.5:0)]);
+module at_mid() for (m=mid_scr) translate([s(doors[m[0]])+m[1], m[2], 0]) children();
+module at_shell_screws() { for (x=[x_scr, s(L)-x_scr], k=[-1,1]) translate([x, k*11, 0]) children(); at_mid() children(); }
+module screw_holes() at_shell_screws() translate([0,0,s(z_floor)-e]) cylinder(d=screw_pilot, h=5);
 
 module grilles() for (x=[x_joint+15.5, L-x_joint-15.5], k=[-1,1]) grille(x, k);
 
@@ -445,14 +454,15 @@ module chassis() {
       intersection() { body(-wall-clr, 20); translate([-1,-50,z_cb]) cube([s(L)+2,100,floor_t]); }
       for (t=trucks) translate([s(t),0,7]) cylinder(d=7, h=z_cb-7+.2);
       equipment();
-      for (x=[x_scr, s(L)-x_scr], k=[-1,1]) translate([x, k*11, s(z_floor)-screw_grip]) cylinder(d=6.2, h=screw_grip-.5);   // pads under the shell screws; 7 would touch the shell
+      at_shell_screws() translate([0,0,s(z_floor)-screw_grip]) cylinder(d=6.2, h=screw_grip-.5);   // pads under the shell screws; 7 would touch the shell
       ebox(1, 216, 656, -7, 7, 28);                           // centre spine: not on the real car, stiffens the floor
     }
     for (t=trucks) {
       translate([s(t),0,7]) cylinder(d=screw_pilot, h=8);
       for (k=[-1,1]) translate([s(t+k*wheelb/2),0,z_cb]) cube([14,23,2], center=true); // wheel wells
     }
-    for (x=[x_scr, s(L)-x_scr], k=[-1,1]) translate([x, k*11, z_cb-2]) cylinder(d=screw_clear, h=5);
+    at_shell_screws() translate([0,0,z_cb-2]) cylinder(d=screw_clear, h=5);
+    at_mid() translate([0,0,-1]) cylinder(d=screw_head, h=1+s(z_floor)-screw_grip);                 // way in for the head and the screwdriver, through the equipment
     // coupler box seats and screws
     for (x=[0, s(L)]) {
       translate([x-14,-4.75,z_cb-1]) cube([28,9.5,z_coup-z_cb+1]);
@@ -575,12 +585,12 @@ module cab() {
 x_end = 13.25; h_blk = 3.5;           // reach of the shell's screw blocks from each end, and their height, mm
 module end_zone(n, x=x_end) translate([n==0 ? -5 : s(L)-x, -50, 0]) cube([x+5, 100, 100]);
 // clearance round the screw blocks and the recessed doors, holes over the coupler screws
-module interior_cuts() at_floor() {
+module interior_cuts() { mid_blocks(.25); at_floor() {
   for (n=[0,1], k=[-1,1]) translate([n==0?-1:s(L)-x_end, k>0?8.75:-28.75, -1]) cube([x_end+1, 20, 5]);
   for (n=[0,1]) if (!is_cab(n)) translate([n==0?-1:s(L)-7.1, -9, -1]) cube([8.1, 18, 5]);
   for (x=[9, s(L)-9]) translate([x,0,-1]) cylinder(d=2.6, h=3);
   for (p=poles) translate([s(p[0]),s(p[1]),-1]) cylinder(d=.65, h=3);   // stanchions: 0.5 mm wire
-}
+} }
 // Everything that stands on the floor, before it is divided into tray and corner pieces
 module furniture() {
   e0 = 25; e1 = 25+scr*scale_ratio/25.4;                      // door edge; far face of the windscreen
@@ -644,7 +654,8 @@ module frame2d() {                             // inches: x from the pivot, z ab
     translate([-12,11]) square([24,18]);                                                              // bolster end
   }
 }
-module truck() {
+// clip: bearings inside the wheels for a printed axle to snap into, from below, instead of cups in the sideframes for pointed ones
+module truck(clip=false) {
   za = wheel_d/2; w = wheelb/2; wb = s(wheelb); yi = axle_len/2 - 1.0; ft = 2.5; yo = yi+ft;
   module out(x0,x1,z0,z1,d,y=yo) translate([s(x0),y-.3,s(z0)]) cube([s(x1-x0),d+.3,s(z1-z0)]);      // block standing d proud of the frame
   difference() {
@@ -670,16 +681,84 @@ module truck() {
         out(3, 17, 9, 18, 1.5);  out(5, 15, 8.5, 11.5, 2.6);                                          // shoe holder and shoe
         out(-50, 49, 28.6, 30.4, .35);                                                                // conduit
       }
+      if (clip) clip_frame(yi);
+      else {
       translate([-3.5, -yi-.5, za-1.2]) cube([7, 2*yi+1, 7-za+1.2]);                                  // bolster
       translate([-4, -5, za-1.2]) cube([8, 10, 7-za+1.2]);
       for (a=[0,180]) rotate(a) translate([3.4,-6.2,0]) hull() {                                      // traction motors
         translate([0,0,3.6]) cube([6.2,8.4,2.6]); translate([1,.4,2.8]) cube([4.2,7.6,4]); }
+      }
     }
-    for (i=[-1,1], k=[-1,1]) translate([i*wb/2, k*(yi-e), za])                         // bearing cups
+    if (!clip) for (i=[-1,1], k=[-1,1]) translate([i*wb/2, k*(yi-e), za])                         // bearing cups
       rotate([-90*k,0,0]) cylinder(d1=2.3, d2=.3, h=1.12);
-    translate([0,0,-1]) cylinder(d=screw_clear, h=20);
+    translate([0,0,-1]) cylinder(d=screw_clear, h=clip ? 8-.25 : 20);                 // clip: a thin skin stays over the hole, so that the plate bridges cleanly. The screw goes through it
     translate([0,0,-1]) cylinder(d=screw_head, h=1+za+.7);
   }
+}
+// ---- Clip-in running gear, from the LIRR M3 model: github.com/jsoltren/lirr_mnr_m3 ----
+// The bearings, axles and wheels are copied from it, so that wheelsets can be swapped between the two.
+journal_d = 3.6;                     // what turns in the truck
+wheel_gap = 14.4;                    // between the backs of the wheels
+clip_y    = 6.45;                    // outside of the bearing plates, mm from the center line
+z_top     = s(32.3);                 // top of the sideframes. The inner frame is as high, so upside down it all stands on the bed
+// Two plates between the wheels, tied together round a well for the pivot, by the bolster and at the ends
+module clip_frame(yi) {
+  za = wheel_d/2;  xa = s(wheelb)/2;  rb = journal_d/2+.15;  m = (journal_d-clip_grip)/2;
+  fl = sqrt(rb*rb-m*m)+.25;                                                          // the narrowest part of the mouth is .25 high: two or three layers
+  for (k=[-1,1]) translate([0,k>0 ? clip_y : 2.2-clip_y,0]) rotate([90,0,0]) linear_extrude(2.2) difference() {
+    for (i=[-1,1]) scale([i,1]) offset(-.5) offset(.5) polygon([[-.1,z_top],[xa+3.1,z_top],[xa+3.6,z_top-.5],[xa+3.6,2.9],[xa-3.6,2.9],[xa-3.6,6.7],[xa-4.1,7.2],[6.4,7.2],[4.9,5.1],[-.1,5.1]]);
+    for (i=[-1,1]) translate([i*xa,0]) {
+      translate([0,za]) circle(r=rb);
+      polygon([[-m,za],[-m,za-fl],[-rb*1.12,2.8],[rb*1.12,2.8],[m,za-fl],[m,za]]);
+    }
+  }
+  translate([-4.6,-4.4,za-1.2]) cube([9.2,8.8,7-za+1.2]);                             // center plate, at the bottom of the well
+  for (k=[-1,1]) scale([1,k,1]) translate([-3.5,4.3,za-1.2]) cube([7,yi+.5-4.3,z_top-za+1.2]);   // bolster
+  for (i=[-1,1]) scale([i,1,1]) {
+    translate([4.5,-4.4,7.2]) cube([4.9,8.8,z_top-7.2]);
+    hull() { translate([4.4,-3.7,3.6]) cube([5,7.4,4]); translate([5.2,-3.3,2.8]) cube([3.4,6.6,4]); }                     // traction motor, clear of the clips
+    translate([xa+2.8,-clip_y+.1,5.6]) cube([.8,2*clip_y-.2,z_top-.5-5.6]);            // end cross member
+  }
+}
+// Wheel to glue: dished plate and hub. The recess grips the axle along three lines, and is a little wider between them: room for glue and air.
+// joined: without the recess, as when glued up
+socket = 2.1;  lobe = .1;            // depth of the recess, which leaves .5 behind it; and how much wider it is between the lines
+module solid_wheel(joined=false) difference() {
+  union() {
+    difference() {
+      wheel_body();
+      translate([0,0,1.9]) difference() { cylinder(d1=wheel_d-2.6, d2=wheel_d-1.4, h=.8); translate([0,0,-1]) cylinder(d=4.8, h=3); }
+    }
+    cylinder(d=2.4, h=2.9);
+  }
+  if (!joined) {
+    translate([0,0,-1]) linear_extrude(1+socket) polygon([for (a=[0:3:357]) ((journal_d+axle_fit)/2 + lobe*(1-cos(3*a))/2)*[cos(a),sin(a)]]);
+    translate([0,0,-e]) cylinder(d1=journal_d+.95, d2=journal_d+.25, h=.35);           // against the squashed first layer
+  }
+}
+// Its axle goes down to the bottom of both recesses, which sets the gauge. The dimples hold glue and clear a sagging recess
+module solid_axle() difference() {
+  l = wheel_gap+2*socket;
+  union() { cylinder(d1=journal_d-.6, d2=journal_d, h=.3); translate([0,0,.3]) cylinder(d=journal_d, h=l-.6); translate([0,0,l-.3]) cylinder(d1=journal_d, d2=journal_d-.6, h=.3); }
+  for (z=[-1,l-.3]) translate([0,0,z]) cylinder(d=1.8, h=1.3);
+}
+// Wheel and axle to screw together. The axle butts against the backs of the wheels, which sets the gauge, and an M2 x 6 pan head screw
+// goes in through each wheel
+module hollow_wheel() difference() {
+  union() {
+    difference() { wheel_body(); translate([0,0,2.6-max(.5,head_sink)]) cylinder(d=wheel_d-1.6, h=2); }
+    cylinder(d=journal_d, h=2.6-head_sink);
+  }
+  translate([0,0,-1]) cylinder(d=1.8, h=9);
+}
+module hollow_axle() difference() { cylinder(d=journal_d, h=wheel_gap); translate([0,0,-1]) cylinder(d=2, h=wheel_gap+2); }
+// For one truck: 4 wheels and 2 axles
+module wheel_plate(gap, y) { for (i=[0,1], j=[0,1]) translate([i*13, j*13, 0]) children(0); for (i=[0,1]) translate([26+i*gap, y, 0]) children(1); }
+// Put together; the hollow one with the heads of its screws, 5 mm across and up to 1.7 high
+module clip_wheelset(hollow=true) rotate([90,0,0]) {
+  cylinder(d=is_undef($jd) ? journal_d : $jd, h=wheel_gap+(hollow ? 0 : 1), center=true);
+  for (k=[0,1]) mirror([0,0,k]) translate([0,0,wheel_gap/2]) if (hollow) { hollow_wheel(); translate([0,0,.5]) cylinder(d=1.9, h=1); translate([0,0,2.6-head_sink-e]) cylinder(d=5, h=1.7+e); }
+    else solid_wheel(joined=true);
 }
 module wheelset() rotate([90,0,0]) {          // display only: buy metal ones
   cylinder(d=1.6, h=axle_len-2, center=true);
@@ -814,7 +893,7 @@ module shell_filled() difference() {
     }
     intersection() {                                         // screw blocks, as in mounts()
       body(-wall+.2, 20);
-      for (x=[0, s(L)-13], y=[-30,9]) translate([x, y, s(z_floor)]) cube([13, 21, 3.5]);
+      union() { for (x=[0, s(L)-13], y=[-30,9]) translate([x, y, s(z_floor)]) cube([13, 21, 3.5]); mid_blocks(); }
     }
     door_sills();
   }
@@ -894,8 +973,11 @@ else if (part=="seats")          translate([0,0,-s(z_floor)]) seats_plate();
 else if (part=="chassis")       diag() rotate([180,0,0]) translate([0,0,-s(z_floor)]) chassis();
 else if (part=="chassis_front") rotate([180,0,0]) translate([0,0,-s(z_floor)]) chassis_half(true);
 else if (part=="chassis_rear")  rotate([180,0,0]) translate([0,0,-s(z_floor)]) chassis_half(false);
-else if (part=="truck")         truck();
+else if (part=="truck")         rotate([180,0,0]) translate([0,0,-z_top]) truck();            // turned over, as printed: it stands on its flat top
 else if (part=="wheels")        wheels();
+else if (part=="truck_clip")    rotate([180,0,0]) translate([0,0,-z_top]) truck(clip=true);   // turned over as well
+else if (part=="wheels_solid")  wheel_plate(7, 6.5) { solid_wheel(); solid_axle(); }
+else if (part=="wheels_hollow") wheel_plate(6, 6) { hollow_wheel(); hollow_axle(); }
 else if (part=="display")       display();
 // variants that need few or no supports
 else if (part=="shell_filled")        diag() translate([0,0,-s(z_sill)]) shell_filled();
@@ -925,6 +1007,20 @@ else if (part=="check_interior") {
 else if (part=="check_lap")     intersection() { chassis_half(true); translate([.02,0,0]) chassis_half(false); }
 else if (part=="check_swing")   intersection() {
   union() { translate([0,0,.02]) chassis(); shell(); }
-  for (t=trucks, a=[-12,0,12]) translate([s(t),0,0]) rotate(a + (t<L/2 ? 0 : 180)) {
-    truck(); for (k=[-1,1]) translate([k*s(wheelb)/2,0,wheel_d/2]) wheelset(); }
+  for (t=trucks, a=swing) translate([s(t),0,0]) rotate(a + (t<L/2 ? 0 : 180)) {
+    truck(clip=gear!="metal"); on_axles() gear_set(); }
 }
+else if (part=="check_clip")    intersection() { truck(clip=true); on_axles() gear_set(); }       // wheelsets in place; down: on their way in from below,
+else if (part=="check_clip_in") intersection() { truck(clip=true); for (d=down) translate([0,0,-d]) on_axles() gear_set(journal_d-clip_grip-.05); }   // with a thinner axle that passes the clips
+else if (part=="check_glue")    intersection() {                                                  // the solid axle in both of its wheels. push: shifts it along, for a control
+  translate([0,0,-socket+.01+push]) scale([1,1,(wheel_gap+2*socket-.02)/(wheel_gap+2*socket)]) solid_axle();
+  union() { mirror([0,0,1]) solid_wheel(); translate([0,0,wheel_gap]) solid_wheel(); }
+}
+else if (part=="check_screws")  intersection() {                                                  // M2 x 6 in the shell, with the way in for a screwdriver as wide as the
+  union() { shell(); chassis(); interior(); }                                                     // head. The core of the thread is thinner than its hole: what it touches is in the way
+  at_shell_screws() translate([0,0,s(z_floor)-screw_grip]) { cylinder(d=1.5, h=6); translate([0,0,-15.02]) cylinder(d=head_d, h=15); }
+}
+head_d = 5;
+swing = [-12,0,12];  gear = "metal";  down = [.5:.5:12];  push = 0;                              // gear: metal, solid or hollow
+module on_axles() for (k=[-1,1]) translate([k*s(wheelb)/2,0,wheel_d/2]) children();
+module gear_set(d=journal_d) if (gear=="metal") wheelset(); else { clip_wheelset(gear=="hollow", $jd=d); }

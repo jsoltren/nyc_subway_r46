@@ -3,13 +3,13 @@
 
     python3 docs/pictures.py [--draft] [--cpu] [picture ...]      # needs pycairo, OpenSCAD and Blender 4.2 or later
 
-Pictures: train, front, paper, exploded, interior, truck, decals (default: all). Writes docs/<picture>.jpg.
+Pictures: train, front, paper, exploded, interior, truck, clips, decals (default: all). Writes docs/<picture>.jpg.
 --cpu: for when something else is using the GPU's memory.
 The script runs twice: under Python it draws the textures, then Blender runs it again to render.
 """
 import math, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-PICTURES = ("train", "front", "paper", "exploded", "interior", "truck")
+PICTURES = ("train", "front", "paper", "exploded", "interior", "truck", "clips")
 K = 9                                            # texture pixels per prototype inch
 SCALE, L = 87.1, 896.5
 def s(v): return v * 25.4 / SCALE
@@ -54,7 +54,7 @@ def prepare(tmp, args):
             "z": [D.rise(z)/D.rise(D.Z_SH) for z in range(34, 130)]}
     json.dump(grid, open(os.path.join(tmp, "grid.json"), "w"))
     jobs = []
-    for name, car, what in (("wheelset", "A", "wheelset();"), ("corners_A", "A", "for(n=[0,1],k=[-1,1]) corner(n,k);"), ("corners_B", "B", "for(n=[0,1],k=[-1,1]) corner(n,k);")):
+    for name, car, what in (("solid_wheel", "A", "solid_wheel();"), ("solid_axle", "A", "solid_axle();"), ("hollow_wheel", "A", "hollow_wheel();"), ("hollow_axle", "A", "hollow_axle();"), ("wheelset", "A", "wheelset();"), ("corners_A", "A", "for(n=[0,1],k=[-1,1]) corner(n,k);"), ("corners_B", "B", "for(n=[0,1],k=[-1,1]) corner(n,k);")):
         f = os.path.join(tmp, name + ".scad")
         open(f, "w").write(f'include <{ROOT}/r46.scad>\npart="none"; car="{car}"; nozzle=0.2;\n{what}\n')
         jobs.append(subprocess.Popen(["openscad", "-q", "-o", f[:-4] + "stl", f]))
@@ -148,8 +148,14 @@ def render(tmp, draft, cpu, names):
         o = part(os.path.join(STL, "chassis.stl"), GREY, (x0, 0, z0), fix=fix); o.data.flip_normals()
     def trucks(x0=0, z0=0, where=((L-648)/2, (L+648)/2)):
         for i, t in enumerate(where):
-            part(os.path.join(STL, "truck.stl"), DARK, (x0+s(t), 0, z0), 180*i)
+            part(os.path.join(STL, "truck.stl"), DARK, (x0+s(t), 0, z0), 180*i, fix=lambda v: v*[1, -1, -1] + [0, 0, s(32.3)])     # the file is turned over for printing
             for k in (-1, 1): part(os.path.join(tmp, "wheelset.stl"), STEEL, (x0+s(t)+k*s(41), 0, z0+4.8))
+    def lying(name, mat, x, y, z, turn=0, way=1):
+        """A wheel or axle with its axis along Y, from y in the direction way."""
+        return part(os.path.join(tmp, name + ".stl"), mat, (x, y, z), turn, fix=lambda v: np.stack([v[:, 0], way*v[:, 2], -way*v[:, 1]], 1))
+    def screw(x, y, z, way):
+        for d, a, b in ((5, 0, 1.6), (2, 1.6, 7.6)):
+            bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=U*d/2, depth=U*(b-a), location=(U*x, U*(y+way*(a+b)/2), U*z), rotation=(math.pi/2, 0, 0)); bpy.context.object.data.materials.append(STEEL)
     def inside(car, x0=0, z0=0):
         def fix(v): v = straight(v); v[:, 2] += s(46); return v
         part(os.path.join(STL, f"{car}_interior.stl"), SEAT, (x0, 0, z0), fix=fix); part(os.path.join(tmp, f"corners_{car}.stl"), SEAT, (x0, 0, z0))
@@ -205,6 +211,18 @@ def render(tmp, draft, cpu, names):
             inside("A"); floor(s(46)-1.5); shoot(name, (60, -245, 310), (127, 0, 14), 48, 2000, 760)
         elif name == "truck":
             trucks(where=(0,)); floor(-.72); shoot(name, (-60, -100, 62), (0, 0, 4), 85, 1400, 900)
+        elif name == "clips":                    # the truck as it is printed, clips up; and what goes into a wheelset
+            LIGHT = material("printed wheel", (.62, .60, .56), .5); za = s(32.3) - 4.8; xa = s(41); floor(-.02)
+            part(os.path.join(STL, "truck_clip.stl"), DARK)
+            for x, z in ((-xa, za), (xa, za+13)):
+                lying("hollow_axle", LIGHT, x, -7.2, z)
+                for k in (-1, 1): lying("hollow_wheel", LIGHT, x, k*7.2, z, way=k); screw(x, k*(7.2+1.9+1.6), z, -k)
+            for x, kind, l, gap in ((34, "solid", 18.6, 7), (54, "hollow", 14.4, 6)):
+                lying(f"{kind}_axle", LIGHT, x, -l/2, 5.5)
+                for k in (-1, 1):
+                    lying(f"{kind}_wheel", LIGHT, x, k*(l/2+gap), 5.5, way=k)
+                    if kind == "hollow": screw(x, k*(l/2+gap+11), 5.5, -k)
+            shoot(name, (66, -135, 98), (25, -3, 4), 62, 1600, 900)
 
 if __name__ == "__main__":
     if "--" in sys.argv and "bpy" in sys.modules or any("blender" in a for a in sys.argv[:1]):

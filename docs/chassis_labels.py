@@ -40,11 +40,12 @@ PARTS = [
  ('R8', 592, 633, 15, 36, UNKNOWN, 'Gray cabinet', '5624, 5710, W train'),
 ]
 STRUCT = [
- ('S1', 9 / MM, 11 / MM, 'Shell screw, 4 places', 'M2, up into the blocks inside the shell'),
+ ('S1', 9 / MM, 11 / MM, 'Shell screw, 4 at the ends', 'M2, up into the blocks inside the shell'),
  ('S2', 9 / MM, 0, 'Coupler seat and screw', 'Both ends. Flat pad and M2 pilot for a Kadee-type box'),
  ('S3', 124.25, 0, 'Truck boss and screw', 'Both trucks. M2; the truck swings on it'),
  ('S4', 165.25, 24, 'Wheel wells', '1 mm deep, over each axle'),
  ('S5', 545, -5, 'Center spine', 'Stiffens the floor'),
+ ('S7', 575, 11.8 / MM, 'Shell screw, 4 at the doors', 'M2, behind the second and third doors: up into blocks in the doorways'),
  ('S6', 270.6, -13, 'Joint of the two halves', 'chassis_front and chassis_rear only: half-lap, glue or two M2'),
 ]
 TRUCK = [
@@ -175,7 +176,7 @@ def main():
         p.badge(xm + (3 if n == 'L8' else 0), cy + side * 80, n, COLOR[st], 7.8)
     for n, x, y, name, note in STRUCT:
         px, py = X(x), cy + y * k
-        far = {'S1': (px - 4, cy + 80), 'S2': (px - 4, cy - 80), 'S3': (px, cy - 80), 'S4': (px, cy + 80), 'S5': (px, cy - 80), 'S6': (px, cy - 80)}[n]
+        far = {'S1': (px - 4, cy + 80), 'S2': (px - 4, cy - 80), 'S3': (px, cy - 80), 'S4': (px, cy + 80), 'S5': (px, cy - 80), 'S6': (px, cy - 80), 'S7': (px, cy + 80)}[n]
         p.line([(px, py), far], COLOR[MODEL])
         p.badge(*far, n, COLOR[MODEL])
     p.text(396, cy - 104, 'LEFT SIDE OF THE CAR', 8.5, True, align=.5)
@@ -255,7 +256,7 @@ def main():
     c.show_page()
 
     # ---- page 4: truck
-    tr = load('truck.stl') / MM
+    tr = load('truck.stl') / MM * [1, -1, -1] + [0, 0, 32.3]     # the file is turned over for printing
     p = Page(c, 'R46 truck', 'stl/truck.stl. Buckeye cast frame, after photos of frames 20302 (6062, 14th Street) and 19325 ("Minor Derailment in Brooklyn", Wikimedia Commons).')
     k, x0 = 5.0, -72
     base = 310

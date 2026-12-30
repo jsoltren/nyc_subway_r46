@@ -24,25 +24,36 @@ coarser draft add `-D facet_deg=12`.
 | `shell` | 1 | 261 long, turned 45 degrees: 200 x 200 on the bed |
 | or `shell_front` + `shell_rear` | 1 each | 124 and 142 long, glued at an internal collar |
 | `chassis` (or `chassis_front` + `chassis_rear`) | 1 | 257 long, also turned 45 degrees |
-| `truck` | 2 | 36 x 34; long horn toward the middle of the car |
+| `truck_clip` | 2 | 36 x 34; long horn toward the middle of the car. For printed wheels that clip in |
+| or `truck` | 2 | the same outside. For bought metal wheelsets, or wheels on wire |
+| `wheels_hollow` or `wheels_solid`, for `truck_clip` | 2 | 4 wheels and 2 axles each, to screw together or to glue (see "Wheels") |
 | `interior` (or `interior_front` + `interior_rear`), optional | 1 | 253 long, also turned 45 degrees |
 | `seats`, optional, goes with the interior | 1 | four small loose pieces (see "The loose corner pieces") |
-| `wheels` (optional, display only) | 2 | 4 wheels and 2 spacer tubes each; the axles are 0.041" wire (see "Wheels") |
+| `wheels`, for `truck`, display only | 2 | 4 wheels and 2 spacer tubes each; the axles are 0.041" wire (see "Wheels") |
 
-Also needed: M2 screws (see "Screws"), body-mount knuckle couplers, and clear sheet for glazing.
+Also needed: M2 x 6 screws (see "Screws"), body-mount knuckle couplers, and clear sheet for glazing.
 
 ## Screws
-Eight **M2 x 6 pan head screws** per car, one size for everything, with heads up to 5 mm wide. All go up from below. The lengths are worked
+Twelve **M2 x 6 pan head screws** per car, with heads up to 5 mm wide, and eight more of the same if you screw the wheels together (`wheels_hollow`):
+20 screws, one size for everything. Those of the car all go up from below. The lengths are worked
 out from the model, not tested on a printed car.
 
 | Where | Qty | Size | Fit |
 |---|---|---|---|
 | Chassis to shell, one in each corner | 4 | M2 x 6 | the head sits on a raised pad under the chassis; the screw ends 0.2 mm short of the corner seats |
+| Chassis to shell, behind the second and third doors of each side | 4 | M2 x 6 | the same; two of the four heads go up past the equipment under the floor (see below) |
 | Trucks, one in each | 2 | M2 x 6 | the head goes up into a 5.6 mm pocket under the truck; 4.5 mm of thread in the chassis |
+| Wheels, `wheels_hollow` only, one in each wheel | 8 | M2 x 6 | the head sits 0.7 mm below the face of the wheel; about 4 mm of thread in the axle |
 | Couplers, one in each | 2 | M2 x 6 | for a coupler box about 3.3 mm thick: measure yours. There is only 1.9 mm of plastic to grip |
 | Chassis halves, if printed in two | 0 | glue instead | only 1 mm of thread, and anything over 2 mm long lifts the interior |
 
 Longer screws reach the seats at the corners; at the trucks, anything over x8 lifts the interior.
+
+**The four at the doors** keep the car from twisting: at the ends alone, shell and chassis were very flexible until the glue set. Each goes up into a block on
+the floor inside the doorway, 12 mm wide and 3.5 mm tall, well below the door windows. The blocks also give 4 cm2 more to glue, with or without the screws.
+Going from the cab end: on the left, the first is well inboard of the long air tank and the second goes up through a round hole in the big cabinet; on the right,
+the first is between two boxes and the second in the open.
+Shells, chassis and interiors printed before December 30, 2026 do not have these. An old chassis still fits a new shell, without those four screws. An old interior does not: the blocks need its new cutouts.
 
 **Different for the flat shells** (`shell_flat`, `paper_shell_flat`):
 - **With the chassis:** the same, but the coupler screws should be M2 x 5, or x6 with 1 mm of washers. Without them an x6 could hit the
@@ -64,10 +75,10 @@ All have the same outline and couple together, so they can be mixed in a train. 
 
 | Part | What it is | Chassis and interior | Supports | 0.4 nozzle | 0.2 nozzle |
 |---|---|---|---|---|---|
-| `shell` | detailed, open windows, with the car's ceiling | both | 3 minutes' worth, at the ends | 2.5 h, 41 g | 7.2 h, 41 g |
-| `shell_filled` | detailed, windows filled in; hollow | chassis only | 3 minutes' worth, at the ends | 3.0 h, 55 g | 8.4 h, 52 g |
+| `shell` | detailed, open windows, with the car's ceiling | both | 10 minutes' worth, at the ends and doorways | 2.5 h, 44 g | 8.1 h, 43 g |
+| `shell_filled` | detailed, windows filled in; hollow | chassis only | 10 minutes' worth, at the ends and doorways | 2.9 h, 57 g | 9.3 h, 55 g (A car 10.3 h, 59 g) |
 | `shell_flat` | detailed, windows filled in, solid down to a recessed bottom | chassis only, optional | in the recess only, or none | 2.2 h, 57 g | 7.0 h, 50 g |
-| `paper_shell` | paper-sided, hollow | both, but nothing shows | trees, full height | 4.6-4.8 h, 61 g | 11 h, 54 g |
+| `paper_shell` | paper-sided, hollow | both, but nothing shows | trees, full height | 5.2 h, 66 g | 11.5 h, 56 g |
 | `paper_shell_flat` | paper-sided, solid down to a recessed bottom | chassis only, optional | in the recess only, or none | 1.5 h, 55 g | 6.5 h, 49 g |
 
 All have `_front` and `_rear` halves too.
@@ -178,7 +189,7 @@ The console and tall panel each stand above a matching foot on the tray. All fou
 be left out.
 
 ### Fitting it
-1. Hold the shell upside down. There is a screw block in each corner, on either side of the end door. Glue the corner pieces onto
+1. Hold the shell upside down. There is a screw block in each corner, on either side of the end door (and four more in the doorways, which stay bare). Glue the corner pieces onto
    the blocks, on the side that faces the roof, straight sides against the car side.
    - **Single seats** (No. 2 end, both cars): raised divider toward the end wall, open side toward the bench they complete.
    - **Pairs** (No. 1 end, B car): backs to the end wall.
@@ -189,9 +200,36 @@ lengths under "Screws": longer ones reach the seats or lift the tray. The eight 
 left and right of the center line. From the underside of the tray to the ceiling is 25.9 mm, and 24.5 mm for the two end ones: cut the wire a little shorter.
 
 ## Wheels
-![Truck with its wheels](docs/truck.jpg)
+![The clip-in truck as printed, with a wheelset going in; the glued and the screwed wheelset](docs/clips.jpg)
 
-**To run it:** buy 4 metal HO 33" wheelsets per car, with RP-25 code 110 wheels and pinpoint
+There are two trucks. They look the same from outside and screw to the car the same way, so any car can have either.
+
+| Truck | Wheels for it | To put together |
+|---|---|---|
+| **`truck_clip`**, the easy one: the axles snap into bearings between the wheels | `wheels_hollow`: 4 wheels, 2 hollow axles | four M2 x 6 screws per truck, the same as in the rest of the car |
+| | `wheels_solid`: 4 wheels, 2 solid axles | glue |
+| **`truck`**: the axle ends turn in cups in the sideframes | bought metal wheelsets, the best runners | nothing |
+| | `wheels`, on 0.041" lock wire, for a shelf model | wire |
+
+### Clip-in wheels
+The bearings, wheels and axles come from [the LIRR M3 model](https://github.com/jsoltren/lirr_mnr_m3), and its printed wheelsets fit here too. Print two trucks and two
+sets of wheels per car.
+1. **Screwed (`wheels_hollow`):** trim the brim off the axles. Hold an axle against the back of a wheel, the side with the flange, and drive an M2 x 6 pan head screw through the wheel into it.
+   Do the other end. Stop as soon as the screw is snug. The length of the axle sets the gauge, 14.4 mm between the backs of the wheels.
+2. **Glued (`wheels_solid`):** trim the brim off the axles. Put a drop of glue in the recess in the back of a wheel and push the axle in until it stops; do the other wheel.
+   The bottoms of the recesses set the gauge, 14.4 mm. Check that the wheels run true before the glue sets.
+3. Press each wheelset into the truck from below until the axle clicks into both clips. It should spin freely. To take it out, pull it straight down.
+4. Push the truck screw through the thin skin in the middle of the truck, and screw the truck to the chassis.
+
+- **To adjust:** if axles fall out, raise `clip_grip` in `r46.scad` by .04 at a time; if they are hard to push in, lower it; over .4 the clips may break. If the glued axles are too loose or tight in the wheels, change `axle_fit`.
+- The first clips and recesses printed for the M3 were too loose. These are its newer, tighter ones. They have not been printed in an R46 truck yet, so try one truck and one set of wheels first.
+- Do not mix parts of `wheels_solid` and `wheels_hollow`: the axles differ in length.
+- Metal wheelsets do not fit `truck_clip`: their axles are too thin for the clips.
+
+### Wheels for the other truck
+![The other truck, with metal wheels](docs/truck.jpg)
+
+**Metal, to run it:** buy 4 metal HO 33" wheelsets per car, with RP-25 code 110 wheels and pinpoint
 axles about 1.015" (25.8 mm) long. Kadee #520 is one candidate (a retailer lists its axle at
 1.018"). InterMountain lists 1.006", which will be looser. Spread the sideframes gently and snap
 the axles into the cups. If your axles differ, set `axle_len` to the measured length.
@@ -237,8 +275,8 @@ Printed flanges are too rough to run well. Metal wheelsets come assembled and ne
 
 ### Supports
 From slicing the files in Bambu Studio 2.9.2 with its own X1C profiles: "0.12mm Fine" for the 0.4 mm nozzle and
-"0.10mm Standard" for the 0.2, in Bambu PLA Basic. **None of this has been test-printed.** Print every part the way its STL lies,
-except the truck.
+"0.10mm Standard" for the 0.2, in Bambu PLA Basic. Print every part the way its STL lies: the trucks are upside down on purpose.
+**Most of this has not been test-printed.**
 
 | Part (A and B alike) | 0.4 mm nozzle | 0.2 mm nozzle |
 |---|---|---|
@@ -246,26 +284,27 @@ except the truck.
 | `paper_shell`, `paper_shell_front`, `paper_shell_rear` | Tree (auto), on build plate only | The same |
 | `chassis`, `chassis_front` | None | None |
 | `chassis_rear` | Tree (auto): the lap joint only | Tree (auto), with "Support critical regions only" |
-| `truck`, **turned upside down** | Tree (auto), on build plate only | The same, with "Support critical regions only" |
+| `truck_clip` | **None** | None |
+| `truck` | Tree (auto), on build plate only | The same, with "Support critical regions only" |
 | `interior`, `interior_front`, `interior_rear`, `seats` | Not recommended: the details are too thin | None |
-| `wheels` | None; add a brim for the two thin spacer tubes | None; add a brim |
+| `wheels`, `wheels_solid`, `wheels_hollow` | None; add a brim for the two thin tubes or axles | None; add a brim |
 | `shell_flat`, `paper_shell_flat` and their halves | Normal (auto), Snug, on build plate only, support/object xy distance 0.8 mm | The same |
 | `spacers`, `shell_test` | None | None |
 | `A_assembled`, `B_assembled` | Tree (auto), build plate only **off**, "Support critical regions only" | The same |
 
 Leave the other support settings at the profile's defaults, including the threshold angle.
 
-**Detailed shells.** The built-in ceiling holds up the roof, so the only supports are 1.5-3.5 mm tall, under the end platforms, the four screw
-blocks and the floor of the recessed end doors. Scrape the blocks and that floor flat afterwards: the chassis seats against them.
-- Do turn on "Support critical regions only": without it the slicer also props up parts that can bridge, and `A_shell` takes 5.0 h instead
-  of 2.5 h with the 0.4, or 11.4 h instead of 7.2 h with the 0.2.
+**Detailed shells.** The built-in ceiling holds up the roof, so the only supports are 1.5-3.5 mm tall, under the end platforms, the eight screw
+blocks (corners and doorways) and the floor of the recessed end doors. Scrape the blocks and that floor flat afterwards: the chassis seats against them.
+- Do turn on "Support critical regions only": without it the slicer also props up parts that can bridge, and `A_shell` takes about twice as long
+  with the 0.4, or half as long again with the 0.2.
 - With no supports at all, Bambu Studio warns of a floating cantilever.
 - Use 0.12 mm layers with the 0.4. At 0.20 mm Bambu Studio fills the whole inside with trees, even with "Support critical regions only":
-  3.9 h and 70 g instead of 2.5 h and 41 g.
+  about 1.4 h and 29 g more.
 - On the one-piece `A_shell` it may also put one tree under a window bar in the middle of the car. That is rounding in the slicer: it comes and goes when
   the model is turned by a hair. It takes a minute and does no harm.
-- With the 0.2 nozzle the A car's `shell_filled` and its halves also get trees along the edges of the ceiling, which can bridge without them: 9.4 h and
-  56 g for the whole car instead of 8.4 h and 52 g. Block them with the support painting tool, or pull them out through the open bottom. With the 0.4 there are none.
+- With the 0.2 nozzle the A car's `shell_filled` and its halves also get trees along the edges of the ceiling, which can bridge without them: about an hour and
+  3 g more than the B car. Block them with the support painting tool, or pull them out through the open bottom. With the 0.4 there are none.
 - **Window bars.** Four of the six windows have a bar 0.7 mm tall that bridges 16.5 mm, held only at its ends; the sign boxes in the other
   two have the same span along the bottom. The settings above leave these unsupported. If they sag on the test piece, paint the undersides of all
   six as "enforce" with the support painting tool, keeping the other settings. That adds about 15 minutes at 0.20 mm layers, or 25 at 0.12 mm.
@@ -280,16 +319,18 @@ or 35 minutes with the 0.2.
 
 **Paper shell.** The trees hold up the whole roof, with the 0.4 nozzle about 40% of the plastic and half of the printing time.
 - Do not use "Support critical regions only" on this one: it leaves the roof unsupported. To avoid the trees, print `paper_shell_flat`.
-- Pull the trees out through the open bottom. The roof can stay rough inside, but scrape the undersides of the ledges, screw blocks and end door floors flat.
+- Pull the trees out through the open bottom. The roof can stay rough inside, but scrape the undersides of the ledges, screw blocks (corners and doorways) and end door floors flat.
 
 **Chassis.** Only `chassis_rear` needs support: the lap tongue, 12 mm long, hangs 1 mm above the bed. Scrape its face flat
 before gluing. The one-piece chassis has no lap, so it needs nothing.
 
-**Truck.** Turn it upside down in the slicer (rotate 180 degrees about X). It then stands on the flat tops of the sideframes, about
-150 mm2 on the bed. Upright it would stand on only 27 mm2 of shoes and brackets, with supports under almost everything.
+**Trucks.** Both files lie upside down, ready to print, on the flat tops of the sideframes. Until December 30, 2026, `truck.stl` was the right way up and had to be turned over in the slicer.
+- `truck_clip` needs no supports: its inner frame stands on the bed too. Only the plate in the middle is a bridge, 8.8 mm wide. A skin 0.25 mm thick closes the screw hole there, so that
+  the bridge is unbroken: the screw goes through it. If the plate sags, scrape it flat, as the chassis turns on it.
+- `truck` needs supports, because its middle starts 2.4 mm above the bed.
 - With the 0.4, the supports touch only the top of the bolster and the motors, not the visible sideframes. With the 0.2 they also hold up
   the third-rail shoe beams and springs.
-- Sand the top of the bolster flat afterwards: the chassis turns on it.
+- Sand the top of its bolster flat afterwards: the chassis turns on it.
 
 **Assembled cars.** Turn them 45 degrees to fit the bed. Many supports stand on the seats and floor and stay inside for good, in view
 through the windows. With "on build plate only", some overhangs get no support at all. The ceiling holds up the
@@ -300,14 +341,17 @@ accept the Cool Plate; use the Textured PEI plate.
 
 | With these supports | 0.4 mm nozzle | 0.2 mm nozzle |
 |---|---|---|
-| `shell` | 41 g, 2.5 h | 41 g, 7.2 h |
-| `shell_front` / `shell_rear` | 20 g, 1.3 h / 22 g, 1.3 h | 20 g, 3.6 h / 22 g, 3.9 h |
-| `paper_shell` | 61-62 g, 4.6-4.8 h | 54 g, 11 h |
+| `shell` | 44 g, 2.5 h | 43 g, 8.1 h |
+| `shell_front` / `shell_rear` | 21 g, 1.4 h / 23 g, 1.4 h | 21 g, 4.2 h / 23 g, 4.5 h |
+| `paper_shell` | 66 g, 5.2 h | 56 g, 11.5 h |
 | `chassis` | 22 g, 1 h | 20 g, 3 h |
 | `truck`, each | 2.7 g, 15 min | 2.6 g, 35 min |
+| `truck_clip`, each | 3.2 g, 16 min | 3.1 g, 36 min |
 | `interior` | - | 15-16 g, 2.5-2.8 h |
 | `seats` | - | 1 g, 9-15 min |
 | `wheels`, for one truck | 1.4 g, 8 min | 1.4 g, 18 min |
+| `wheels_solid`, for one truck | 1.5 g, 11 min | 1.5 g, 21 min |
+| `wheels_hollow`, for one truck | 1.3 g, 7 min | 1.3 g, 16 min |
 | `A_assembled`, `B_assembled` | 98-99 g, 7 h | 92 g, 18 h |
 
 These are Bambu Studio's estimates; the printer's start-up adds 8-10 minutes per plate. Shells for the 0.4 have 3 walls and Arachne, as above; the rest use the profile's own walls.
