@@ -5,7 +5,7 @@
 
     openscad -o out.stl -D 'part="shell"' -D 'car="A"' -D 'nozzle=0.2' r46.scad
 
-The files in `stl/` are for the 0.4 mm nozzle, except the interiors, which need the 0.2. A detailed shell takes about 2.5 minutes to export,
+The files in `stl/` are for the 0.4 mm nozzle, except the interiors and seats, which need the 0.2. A detailed shell takes about 2.5 minutes to export,
 the paper ones less than one. `facet_deg` sets how smooth the body's curves are: the degrees from one facet to the next, normally 4. For a quicker,
 coarser draft add `-D facet_deg=12`.
 
@@ -17,10 +17,33 @@ coarser draft add `-D facet_deg=12`.
 | `chassis` (or `chassis_front` + `chassis_rear`) | 1 | 257 long, also turned 45 degrees |
 | `truck` | 2 | 36 x 34; long horn toward the middle of the car |
 | `interior` (or `interior_front` + `interior_rear`), optional | 1 | 253 long, also turned 45 degrees |
-| `wheels` (optional, display only) | 2 | 4 wheels and 2 spacer tubes each; the axles are filament (see "Wheels") |
+| `seats`, optional, goes with the interior | 1 | four small loose pieces (see "The loose corner pieces") |
+| `wheels` (optional, display only) | 2 | 4 wheels and 2 spacer tubes each; the axles are 0.041" wire (see "Wheels") |
 
-Also needed: M2 screws (2 truck, 4 shell-to-chassis, 2 couplers, 2 optional at the chassis
-lap), body-mount knuckle couplers, and clear sheet for glazing.
+Also needed: M2 screws (see "Screws"), body-mount knuckle couplers, and clear sheet for glazing.
+
+## Screws
+Eight **M2 x 6 pan head screws** per car, one size for everything, with heads up to 5 mm wide. All go up from below. The lengths are worked
+out from the model, not tested on a printed car.
+
+| Where | Qty | Size | Fit |
+|---|---|---|---|
+| Chassis to shell, one in each corner | 4 | M2 x 6 | the head sits on a raised pad under the chassis; the screw ends 0.2 mm short of the corner seats |
+| Trucks, one in each | 2 | M2 x 6 | the head goes up into a 5.6 mm pocket under the truck; 4.5 mm of thread in the chassis |
+| Couplers, one in each | 2 | M2 x 6 | for a coupler box about 3.3 mm thick: measure yours. There is only 1.9 mm of plastic to grip |
+| Chassis halves, if printed in two | 0 | glue instead | only 1 mm of thread, and anything over 2 mm long lifts the interior |
+
+Longer screws reach the seats at the corners; at the trucks, anything over x8 lifts the interior.
+
+**Different for the flat shells** (`shell_flat`, `paper_shell_flat`):
+- **With the chassis:** the same, but the coupler screws should be M2 x 5, or x6 with 1 mm of washers. Without them an x6 could hit the
+  solid body above and push the chassis down.
+- **Without the chassis:** only two M2 x 12, through the trucks and the printed `spacers`. The couplers need the chassis.
+
+Self-tapping screws for plastic grip best, but ordinary M2 machine screws should also cut their own thread. No nuts or inserts.
+- The holes for the threads are 1.7 mm, the clearance holes 2.4. Stop as soon as a screw is snug: PLA strips easily.
+- Leave the truck screws slightly loose, so that the trucks can swivel.
+- A 2-56, the usual Kadee coupler screw, is slightly larger than M2: open the chassis hole to about 1.8 mm for it.
 
 ## Assembled cars, for sharing
 `stl/A_assembled.stl` and `stl/B_assembled.stl` (`part="display"`) are whole cars fused into one solid each: detailed
@@ -79,19 +102,19 @@ operator's seat and the hand brake. The cab is open across the full width of the
 shell and the existing chassis; neither had to change. (It fits the paper-sided shell too, but cannot be seen there.)
 
 ### The loose corner pieces
-Each interior comes with four small separate pieces, two at each end of the car (the `_front` and `_rear` files have two
-each). They sit on top of the screw blocks in the corners of the shell. The blocks would hit them on the way down if they were
+Four small pieces go with each interior, two at each end of the car. They are in their own files, `A_seats` and `B_seats`, so that they
+can be placed anywhere on the bed; the `interior` files are the tray alone. They sit on top of the screw blocks in the corners of the shell. The blocks would hit them on the way down if they were
 part of the tray. **Left and right are always as seen facing forward**, toward the No. 1 (cab) end.
 
 | Piece | Files | Goes at |
 |---|---|---|
-| Operator's console, with the controller handle and gauges | `A_interior`, `A_interior_front` | No. 1 end, right |
-| Tall thin panel with the brake lever: the cab's front wall beside the storm door, closing off the route sign | `A_interior`, `A_interior_front` | No. 1 end, left |
-| Two pairs of seats, mirror images | `B_interior`, `B_interior_front` | No. 1 end, one each side |
-| Two single seats, mirror images | all full and `_rear` interiors | No. 2 end, one each side: the third seat of each bench, next to the end wall |
+| Operator's console, with the controller handle and gauges | `A_seats` | No. 1 end, right |
+| Tall thin panel with the brake lever: the cab's front wall beside the storm door, closing off the route sign | `A_seats` | No. 1 end, left |
+| Two pairs of seats, mirror images | `B_seats` | No. 1 end, one each side |
+| Two single seats, mirror images | `A_seats` and `B_seats` | No. 2 end, one each side: the third seat of each bench, next to the end wall |
 
-**If the seats look short, count the loose pieces too.** In the files the tray alone shows 68 seats for the A car and 70 for
-the B car, and the seats at the ends seem to be missing. They are the loose pieces beside the tray:
+**If the seats look short, count the loose pieces too.** The tray alone shows 68 seats for the A car and 70 for
+the B car, and the seats at the ends seem to be missing. They are the loose pieces in the `seats` files:
 
 | Seats | On the tray | On loose pieces | Total |
 |---|---|---|---|
@@ -122,9 +145,8 @@ be left out.
    - **Pairs** (No. 1 end, B car): backs to the end wall.
 2. Set the tray on the chassis (glue or double-sided tape) and lower the shell over it.
 
-Print with the 0.2 mm nozzle, 0.10 mm layers, flat on the floor side, no supports. Use shell-to-chassis
-screws no longer than M2 x 4 and truck screws no longer than M2 x 8, so they do not reach the seats or lift the
-tray. The eight small holes along the aisle take 0.5 mm wire for the stanchions. As in the real car, the six middle ones alternate
+Print with the 0.2 mm nozzle, 0.10 mm layers, flat on the floor side, no supports. With an interior, keep to the screw
+lengths under "Screws": longer ones reach the seats or lift the tray. The eight small holes along the aisle take 0.5 mm wire for the stanchions. As in the real car, the six middle ones alternate
 left and right of the center line. From the underside of the tray to the ceiling is 25.9 mm, and 24.5 mm for the two end ones: cut the wire a little shorter.
 
 ## Wheels
@@ -136,24 +158,28 @@ the axles into the cups. If your axles differ, set `axle_len` to the measured le
 
 **For a shelf model:** print `wheels.stl` twice per car, once for each truck. **There are no axles in the file.** The two tall tubes are
 spacers: they are thicker than the holes in the wheels on purpose, and go between the wheels, not through them. The axles are pieces of
-1.75 mm filament, which pass through everything.
+0.041" (1.04 mm) lock wire, which pass through everything. This has been built, before the hubs were added, and works well.
 
 | In one `wheels.stl` | Qty | Size (mm) |
 |---|---|---|
-| wheel | 4 | 9.6 tread, 11 over the flange, 1.8 hole |
+| wheel | 4 | 9.6 tread, 11 over the flange, 1.8 hole; the hub stands 1 mm out from the face |
 | spacer tube | 2 | 3.6 outside, 2.0 hole, 14.4 long |
-| axle, **not in the file**: 1.75 mm filament | 2 | 25.6 long, tip to tip |
+| axle, **not in the file**: 0.041" lock wire | 2 | about 25 long |
 
             truck side                                  truck side
-                 <---- wheel | spacer tube 14.4 | wheel ---->
-                 filament axle, 25.6, straight through all three
+                 <- hub | wheel | spacer tube 14.4 | wheel | hub ->
+                 wire axle, about 25, straight through all of them
 
-1. Cut two straight pieces of filament 25.6 mm long and sharpen both ends to a point, like a pencil.
-2. Clear the wheel holes with a 1.8 mm drill if the filament does not go in: small printed holes come out tight.
-3. Slide on a wheel, a tube and a wheel. The flanges (the larger rims, flat on the bed when printed) face inward, against the tube; the
-   dished faces look outward. The tube sets the distance between the wheels.
-4. Center them, so that 3 mm of axle sticks out at each side, and put a tiny drop of glue where each wheel meets the axle.
-5. Spread the sideframes gently and snap the points into the cups.
+1. Cut two straight pieces of wire about 25 mm long and file the ends smooth. By the model, 25.2 mm fills the space between the
+   cups exactly; trim to suit your print.
+2. Slide on a wheel, a tube and a wheel. The flanges (the larger rims, flat on the bed when printed) face inward, against the tube; the
+   dished faces with the hubs look outward. The tube sets the distance between the wheels.
+3. Spread the sideframes gently and slide the ends of the wire into the cups. The hubs keep the wheels centered, so no glue is needed.
+
+The hubs take up 2 mm of the side play, 1 mm at each wheel. By the model that leaves 1.1 mm at each side. If your wheels still wander, raise
+`hub_out` in `r46.scad`; keep it under 2, so that the wheels still turn.
+
+Do not use 1.75 mm filament for the axles: the printed holes come out too tight for it.
 
 Printed flanges are too rough to run well. Metal wheelsets come assembled and need none of this.
 
@@ -180,7 +206,7 @@ except the truck.
 | `chassis`, `chassis_front` | None | None |
 | `chassis_rear` | Tree (auto): the lap joint only | Tree (auto), with "Support critical regions only" |
 | `truck`, **turned upside down** | Tree (auto), on build plate only | The same, with "Support critical regions only" |
-| `interior`, `interior_front`, `interior_rear` | Not recommended: the details are too thin | None |
+| `interior`, `interior_front`, `interior_rear`, `seats` | Not recommended: the details are too thin | None |
 | `wheels` | None; add a brim for the two thin spacer tubes | None; add a brim |
 | `shell_flat`, `paper_shell_flat` and their halves | Normal (auto), Snug, on build plate only, support/object xy distance 0.8 mm | The same |
 | `spacers`, `shell_test` | None | None |
@@ -238,10 +264,12 @@ accept the Cool Plate; use the Textured PEI plate.
 | `paper_shell` | 61-62 g, 4.6-4.8 h | 54 g, 11 h |
 | `chassis` | 22 g, 1 h | 20 g, 3 h |
 | `truck`, each | 2.7 g, 15 min | 2.6 g, 35 min |
-| `interior` | - | 17 g, 3-3.3 h |
+| `interior` | - | 15-16 g, 2.5-2.8 h |
+| `seats` | - | 1 g, 9-15 min |
+| `wheels`, for one truck | 1.4 g, 8 min | 1.4 g, 18 min |
 | `A_assembled`, `B_assembled` | 98-99 g, 7 h | 92 g, 18 h |
 
-These are Bambu Studio's estimates. Shells for the 0.4 have 3 walls and Arachne, as above; the rest use the profile's own walls.
+These are Bambu Studio's estimates; the printer's start-up adds 8-10 minutes per plate. Shells for the 0.4 have 3 walls and Arachne, as above; the rest use the profile's own walls.
 
 ## Accuracy
 Main dimensions are from an NYCT datasheet; other detail is measured from photos. See RESEARCH.md.

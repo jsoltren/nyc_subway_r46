@@ -259,7 +259,7 @@ stagger of 8.0", 9.1" and 8.4". The model has 52" and 8.5".
 | Raised trim | 0.45 x 0.35 mm (0.4 nozzle), 0.25 x 0.22 mm (0.2 nozzle) |
 | Chassis clearance | 0.25 mm per side |
 | Wheelsets | 33" HO, 25.8 mm pinpoint axles |
-| Screws | M2 |
+| Screws | M2 x 6, pan heads up to 5 mm |
 
 **Smooth curves.** The body used to run straight from one measured point to the next, which left facets 14 degrees apart along the whole roof shoulder, up to
 19 at the bonnet corners and 32 at the brow corners. The same points are now joined by smooth curves, and the roof and side meet exactly at the brow,

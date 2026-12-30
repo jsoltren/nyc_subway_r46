@@ -23,10 +23,12 @@ plate_angle = 45;                     // one-piece parts lie diagonally on a 256
 /* [Hardware] */
 axle_len    = 25.8; // pinpoint axle, tip to tip (about 1.015 in)
 wheel_d     = 9.6;  // 33 in HO wheel tread
-rod_d       = 1.75; // axle for printed display wheels: 1.75 mm filament
+rod_d       = 1.75; // printed display wheels: bore, less clearance. Loose on 0.041" (1.04 mm) lock wire
+hub_out     = 1.0;  // printed display wheels: how far the hub stands out from the face, to center the set in the truck
 screw_pilot = 1.7;  // M2 self-tapping
 screw_clear = 2.4;
-screw_head  = 4.4;
+screw_head  = 5.6;  // pocket for a 5 mm pan head
+screw_grip  = 2.7;  // plastic under the head of a shell screw: an M2 x 6 then ends inside the 3.5 mm screw block
 
 /* [Hidden] */
 $fn = 64;                           // for circles and rounded corners; the body has facet_deg
@@ -443,16 +445,14 @@ module chassis() {
       intersection() { body(-wall-clr, 20); translate([-1,-50,z_cb]) cube([s(L)+2,100,floor_t]); }
       for (t=trucks) translate([s(t),0,7]) cylinder(d=7, h=z_cb-7+.2);
       equipment();
+      for (x=[x_scr, s(L)-x_scr], k=[-1,1]) translate([x, k*11, s(z_floor)-screw_grip]) cylinder(d=6.2, h=screw_grip-.5);   // pads under the shell screws; 7 would touch the shell
       ebox(1, 216, 656, -7, 7, 28);                           // centre spine: not on the real car, stiffens the floor
     }
     for (t=trucks) {
       translate([s(t),0,7]) cylinder(d=screw_pilot, h=8);
       for (k=[-1,1]) translate([s(t+k*wheelb/2),0,z_cb]) cube([14,23,2], center=true); // wheel wells
     }
-    for (x=[x_scr, s(L)-x_scr], k=[-1,1]) translate([x, k*11, z_cb-1]) {
-      cylinder(d=screw_clear, h=5);
-      cylinder(d=screw_head, h=1.8);
-    }
+    for (x=[x_scr, s(L)-x_scr], k=[-1,1]) translate([x, k*11, z_cb-2]) cylinder(d=screw_clear, h=5);
     // coupler box seats and screws
     for (x=[0, s(L)]) {
       translate([x-14,-4.75,z_cb-1]) cube([28,9.5,z_coup-z_cb+1]);
@@ -692,11 +692,11 @@ module wheel_body($fn=128) {
   translate([0,0,.6]) cylinder(d1=wheel_d+1.2, d2=wheel_d, h=.3);
   cylinder(d=wheel_d, h=2.6);
 }
-// Printable display wheels for one truck: 4 wheels and 2 gauge sleeves, on filament axles
+// Printable display wheels for one truck: 4 wheels and 2 gauge sleeves, on axles of 0.041" lock wire
 module wheels() {
   for (i=[0,1], j=[0,1]) translate([i*13, j*13, 0]) difference() {
-    wheel_body();
-    translate([0,0,-1]) cylinder(d=rod_d+.05, h=5);
+    union() { wheel_body(); cylinder(d=3.6, h=2.6+hub_out); }
+    translate([0,0,-1]) cylinder(d=rod_d+.05, h=5+hub_out);
     translate([0,0,2.1]) difference() { cylinder(d=wheel_d-1.6, h=1); cylinder(d=3.6, h=1); }
   }
   for (i=[0,1]) translate([26+i*6, 6, 0]) difference() {
