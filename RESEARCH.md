@@ -179,7 +179,8 @@ Checked in software, A and B cars: tray and corner pieces against detailed shell
 and the shell lowered over the tray in 15 steps: no contact. In place, they also clear the paper shells. Two controls (tray widened to 14.8 mm half width;
 corner pieces lowered into the blocks) were both reported as collisions. All six STLs are closed, with five
 separate solids per car (three per half). No underside is flatter than 45 degrees except small lips of about 1 mm
-and the 4 mm top of the bulkhead window. Not checked: a real print.
+and the 4 mm top of the bulkhead window. An interior test-printed on the X1C with the 0.4 mm nozzle came out very well; the cutouts at the middle doors are newer than that print.
+Sliced for the 0.4: of the section of all parts thinner than about 0.5 mm, 1% gets no plastic with Arachne walls and 11-12% with Classic ones, mostly at the 0.3 mm seat dividers.
 
 ## Screw mounts at the doors (M)
 Not on the real car. A printed car held only at its ends twisted easily until the glue set, so the shell now also has a screw block behind the second and third

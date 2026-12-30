@@ -7,12 +7,11 @@ for a four-car R train. Made for a Bambu X1C with PLA; everything is parametric 
 photos of printed cars; the track is only for show.
 
 
-`r46.scad` is the parametric source. Set `part`, `car` ("A" cab / "B" no cab) and `nozzle`
-(0.4 or 0.2) in the Customizer, or:
+`r46.scad` is the parametric source. Set `part` and `car` ("A" cab / "B" no cab) in the Customizer, or:
 
-    openscad -o out.stl -D 'part="shell"' -D 'car="A"' -D 'nozzle=0.2' r46.scad
+    openscad -o out.stl -D 'part="shell"' -D 'car="A"' r46.scad
 
-The files in `stl/` are for the 0.4 mm nozzle, except the interiors and seats, which need the 0.2. A detailed shell takes about 2.5 minutes to export,
+Everything in `stl/` is for the 0.4 mm nozzle, interiors and seats included. A detailed shell takes about 2.5 minutes to export,
 the paper ones less than one. `facet_deg` sets how smooth the body's curves are: the degrees from one facet to the next, normally 4. For a quicker,
 coarser draft add `-D facet_deg=12`.
 
@@ -77,15 +76,15 @@ shell with its ceiling, chassis, interior, trucks and wheels. They are for viewi
 comes apart, the wheels do not turn, and the supports inside cannot be removed (see "Supports").
 
 ## Choosing a shell
-All have the same outline and couple together, so they can be mixed in a train. Times are Bambu Studio's estimates for one car.
+All have the same outline and couple together, so they can be mixed in a train. Times are Bambu Studio's estimates for one car with the 0.4 mm nozzle.
 
-| Part | What it is | Chassis and interior | Supports | 0.4 nozzle | 0.2 nozzle |
-|---|---|---|---|---|---|
-| `shell` | detailed, open windows, with the car's ceiling | both | 10 minutes' worth, at the ends and doorways | 2.5 h, 44 g | 8.1 h, 43 g |
-| `shell_filled` | detailed, windows filled in; hollow | chassis only | 10 minutes' worth, at the ends and doorways | 2.9 h, 57 g | 9.3 h, 55 g (A car 10.3 h, 59 g) |
-| `shell_flat` | detailed, windows filled in, solid down to a recessed bottom | chassis only, optional | in the recess only, or none | 2.2 h, 57 g | 7.0 h, 50 g |
-| `paper_shell` | paper-sided, hollow | both, but nothing shows | trees, full height | 5.2 h, 66 g | 11.5 h, 56 g |
-| `paper_shell_flat` | paper-sided, solid down to a recessed bottom | chassis only, optional | in the recess only, or none | 1.5 h, 55 g | 6.5 h, 49 g |
+| Part | What it is | Chassis and interior | Supports | Time and plastic |
+|---|---|---|---|---|
+| `shell` | detailed, open windows, with the car's ceiling | both | 10 minutes' worth, at the ends and doorways | 2.5 h, 44 g |
+| `shell_filled` | detailed, windows filled in; hollow | chassis only | 10 minutes' worth, at the ends and doorways | 2.9 h, 57 g |
+| `shell_flat` | detailed, windows filled in, solid down to a recessed bottom | chassis only, optional | in the recess only, or none | 2.2 h, 57 g |
+| `paper_shell` | paper-sided, hollow | both, but nothing shows | trees, full height | 5.2 h, 66 g |
+| `paper_shell_flat` | paper-sided, solid down to a recessed bottom | chassis only, optional | in the recess only, or none | 1.5 h, 55 g |
 
 All have `_front` and `_rear` halves too.
 - **`shell`** has the real car's sloped advertisement panels and lower end ceilings, solid up to the roof. The slopes hold up the middle,
@@ -201,7 +200,8 @@ be left out.
    - **Pairs** (No. 1 end, B car): backs to the end wall.
 2. Set the tray on the chassis (glue or double-sided tape) and lower the shell over it.
 
-Print with the 0.2 mm nozzle, 0.10 mm layers, flat on the floor side, no supports. With an interior, keep to the screw
+Print with the 0.4 mm nozzle, 0.12 mm layers and the Arachne wall generator, flat on the floor side, no supports. An interior test-printed with the 0.4 came out very well
+(it was from before the cutouts at the middle doors). With an interior, keep to the screw
 lengths under "Screws": longer ones reach the seats or lift the tray. The eight small holes along the aisle take 0.5 mm wire for the stanchions. As in the real car, the six middle ones alternate
 left and right of the center line. From the underside of the tray to the ceiling is 25.9 mm, and 24.5 mm for the two end ones: cut the wire a little shorter.
 
@@ -271,59 +271,56 @@ Printed flanges are too rough to run well. Metal wheelsets come assembled and ne
 ## Printing (Bambu X1C)
 - The one-piece shell fits the 256 mm bed diagonally, so there is no joint to hide. Do not let
   auto-arrange turn it.
-- 0.4 mm nozzle: 0.12 mm layers, 3 walls, Arachne wall generator. Trim is 0.45 mm wide, 0.35 high.
-- 0.2 mm nozzle: re-export with `nozzle=0.2` for finer trim (0.25 wide, 0.22 high), 0.08-0.10 layers.
+- **Everything is printed with the 0.4 mm nozzle:** 0.12 mm layers and the Arachne wall generator, with 3 walls for the shells. The raised trim is made for it, 0.45 mm wide and 0.35 high.
+- Arachne matters most for the interior and seats. The raised dividers between the seats are 0.3 mm thick, narrower than the nozzle's line. In the slicer, Arachne gives them
+  plastic (slightly too thick), while the profile's own "Classic" walls skip parts of them. Look at them in the preview.
 - ABS shrinks more and may warp on the long diagonal: add a brim, or print the halves.
   Print shell and chassis in the same material so they shrink together.
 - Print one truck and `stl/A_shell_test.stl` (`part="shell_test"`) before committing to a full shell. The test piece is 51 mm of the
-  A car: a window with a bar, a destination sign window, a pair of doors and both ceiling heights. It takes 25-30 minutes and 8 g with
-  the 0.4 mm nozzle. Print it without supports, to see whether the window bars and ceiling come out clean.
+  A car: a window with a bar, a destination sign window, a pair of doors and both ceiling heights. It takes 25-30 minutes and 8 g.
+  Print it without supports, to see whether the window bars and ceiling come out clean.
 
 ### Supports
-From slicing the files in Bambu Studio 2.9.2 with its own X1C profiles: "0.12mm Fine" for the 0.4 mm nozzle and
-"0.10mm Standard" for the 0.2, in Bambu PLA Basic. Print every part the way its STL lies: the trucks are upside down on purpose.
-**Most of this has not been test-printed.**
+From slicing the files in Bambu Studio 2.9.2 with its own X1C profile "0.12mm Fine" for the 0.4 mm nozzle,
+in Bambu PLA Basic. Print every part the way its STL lies: the trucks are upside down on purpose.
+**Most of this has not been test-printed.** The interior has, without supports.
 
-| Part (A and B alike) | 0.4 mm nozzle | 0.2 mm nozzle |
-|---|---|---|
-| `shell`, `shell_filled` and their halves | Tree (auto), on build plate only, "Support critical regions only" | The same |
-| `paper_shell`, `paper_shell_front`, `paper_shell_rear` | Tree (auto), on build plate only | The same |
-| `chassis`, `chassis_front` | None | None |
-| `chassis_rear` | Tree (auto): the lap joint only | Tree (auto), with "Support critical regions only" |
-| `truck_clip` | **None** | None |
-| `truck` | Tree (auto), on build plate only | The same, with "Support critical regions only" |
-| `interior`, `interior_front`, `interior_rear`, `seats` | Not recommended: the details are too thin | None |
-| `wheels`, `wheels_solid`, `wheels_hollow` | None; add a brim for the two thin tubes or axles | None; add a brim |
-| `shell_flat`, `paper_shell_flat` and their halves | Normal (auto), Snug, on build plate only, support/object xy distance 0.8 mm | The same |
-| `spacers`, `shell_test` | None | None |
-| `A_assembled`, `B_assembled` | Tree (auto), build plate only **off**, "Support critical regions only" | The same |
+| Part (A and B alike) | Supports |
+|---|---|
+| `shell`, `shell_filled` and their halves | Tree (auto), on build plate only, "Support critical regions only" |
+| `paper_shell`, `paper_shell_front`, `paper_shell_rear` | Tree (auto), on build plate only |
+| `chassis`, `chassis_front` | None |
+| `chassis_rear` | Tree (auto): the lap joint only |
+| `truck_clip` | None |
+| `truck` | Tree (auto), on build plate only |
+| `interior`, `interior_front`, `interior_rear`, `seats` | None |
+| `wheels`, `wheels_solid`, `wheels_hollow` | None; add a brim for the two thin tubes or axles |
+| `shell_flat`, `paper_shell_flat` and their halves | Normal (auto), Snug, on build plate only, support/object xy distance 0.8 mm |
+| `spacers`, `shell_test` | None |
+| `A_assembled`, `B_assembled` | Tree (auto), build plate only **off**, "Support critical regions only" |
 
 Leave the other support settings at the profile's defaults, including the threshold angle.
 
 **Detailed shells.** The built-in ceiling holds up the roof, so the only supports are 1.5-3.5 mm tall, under the end platforms, the eight screw
 blocks (corners and doorways) and the floor of the recessed end doors. Scrape the blocks and that floor flat afterwards: the chassis seats against them.
-- Do turn on "Support critical regions only": without it the slicer also props up parts that can bridge, and `A_shell` takes about twice as long
-  with the 0.4, or half as long again with the 0.2.
+- Do turn on "Support critical regions only": without it the slicer also props up parts that can bridge, and `A_shell` takes about twice as long.
 - With no supports at all, Bambu Studio warns of a floating cantilever.
-- Use 0.12 mm layers with the 0.4. At 0.20 mm Bambu Studio fills the whole inside with trees, even with "Support critical regions only":
+- Use 0.12 mm layers. At 0.20 mm Bambu Studio fills the whole inside with trees, even with "Support critical regions only":
   about 1.4 h and 29 g more.
 - On the one-piece `A_shell` it may also put one tree under a window bar in the middle of the car. That is rounding in the slicer: it comes and goes when
   the model is turned by a hair. It takes a minute and does no harm.
-- With the 0.2 nozzle the A car's `shell_filled` and its halves also get trees along the edges of the ceiling, which can bridge without them: about an hour and
-  3 g more than the B car. Block them with the support painting tool, or pull them out through the open bottom. With the 0.4 there are none.
 - **Window bars.** Four of the six windows have a bar 0.7 mm tall that bridges 16.5 mm, held only at its ends; the sign boxes in the other
   two have the same span along the bottom. The settings above leave these unsupported. If they sag on the test piece, paint the undersides of all
   six as "enforce" with the support painting tool, keeping the other settings. That adds about 15 minutes at 0.20 mm layers, or 25 at 0.12 mm.
   Take the trees off gently.
 - **Ceiling.** It bridges 23-27 mm across the car. Some sag shows only from inside: there is about 3 mm of roof above it.
 
-**Flat shells.** The supports fill only the recess, 3.6 mm tall, and come out through the open bottom. They add about 15 minutes and 8 g with the 0.4,
-or 35 minutes with the 0.2.
+**Flat shells.** The supports fill only the recess, 3.6 mm tall, and come out through the open bottom. They add about 15 minutes and 8 g.
 - Do set the xy distance: at the default 0.35 mm, thin strands of support also go up into the screw holes.
 - Do not use tree supports: they take about 1.5 h instead.
 - They can also be printed with supports off. Then check in the preview that the lines of the recess roof run across the car.
 
-**Paper shell.** The trees hold up the whole roof, with the 0.4 nozzle about 40% of the plastic and half of the printing time.
+**Paper shell.** The trees hold up the whole roof: about 40% of the plastic and half of the printing time.
 - Do not use "Support critical regions only" on this one: it leaves the roof unsupported. To avoid the trees, print `paper_shell_flat`.
 - Pull the trees out through the open bottom. The roof can stay rough inside, but scrape the undersides of the ledges, screw blocks (corners and doorways) and end door floors flat.
 
@@ -334,33 +331,38 @@ before gluing. The one-piece chassis has no lap, so it needs nothing.
 - `truck_clip` needs no supports: its inner frame stands on the bed too. Only the plate in the middle is a bridge, 8.8 mm wide. A skin 0.25 mm thick closes the screw hole there, so that
   the bridge is unbroken: the screw goes through it. If the plate sags, scrape it flat, as the chassis turns on it.
 - `truck` needs supports, because its middle starts 2.4 mm above the bed.
-- With the 0.4, the supports touch only the top of the bolster and the motors, not the visible sideframes. With the 0.2 they also hold up
-  the third-rail shoe beams and springs.
+- The supports touch only the top of the bolster and the motors, not the visible sideframes.
 - Sand the top of its bolster flat afterwards: the chassis turns on it.
 
 **Assembled cars.** Turn them 45 degrees to fit the bed. Many supports stand on the seats and floor and stay inside for good, in view
 through the windows. With "on build plate only", some overhangs get no support at all. The ceiling holds up the
-roof, so "Support critical regions only" is enough. Without that setting, count on 118-119 g and 10 h with the 0.4, or 105 g and 22-23 h with the 0.2.
+roof, so "Support critical regions only" is enough. Without that setting, count on 118-119 g and 10 h.
 
-**ABS.** `chassis_rear` was also sliced in Bambu ABS with the 0.4: the supports are the same. The profile does not
+**ABS.** `chassis_rear` was also sliced in Bambu ABS: the supports are the same. The profile does not
 accept the Cool Plate; use the Textured PEI plate.
 
-| With these supports | 0.4 mm nozzle | 0.2 mm nozzle |
-|---|---|---|
-| `shell` | 44 g, 2.5 h | 43 g, 8.1 h |
-| `shell_front` / `shell_rear` | 21 g, 1.4 h / 23 g, 1.4 h | 21 g, 4.2 h / 23 g, 4.5 h |
-| `paper_shell` | 66 g, 5.2 h | 56 g, 11.5 h |
-| `chassis` | 22 g, 1 h | 20 g, 3 h |
-| `truck`, each | 2.7 g, 15 min | 2.6 g, 35 min |
-| `truck_clip`, each | 3.2 g, 16 min | 3.1 g, 36 min |
-| `interior` | - | 15-16 g, 2.5-2.8 h |
-| `seats` | - | 1 g, 9-15 min |
-| `wheels`, for one truck | 1.4 g, 8 min | 1.4 g, 18 min |
-| `wheels_solid`, for one truck | 1.5 g, 11 min | 1.5 g, 21 min |
-| `wheels_hollow`, for one truck | 1.3 g, 7 min | 1.3 g, 16 min |
-| `A_assembled`, `B_assembled` | 98-99 g, 7 h | 92 g, 18 h |
+| With these supports | Plastic, time |
+|---|---|
+| `shell` | 44 g, 2.5 h |
+| `shell_front` / `shell_rear` | 21 g, 1.4 h / 23 g, 1.4 h |
+| `paper_shell` | 66 g, 5.2 h |
+| `chassis` | 22 g, 1 h |
+| `truck`, each | 2.7 g, 15 min |
+| `truck_clip`, each | 3.2 g, 16 min |
+| `interior` | 16 g, 1.2-1.4 h |
+| `interior_front` / `interior_rear` (A car) | 7 g, 45 min / 10 g, 50 min |
+| `seats` | 1 g, 13-16 min |
+| `wheels`, for one truck | 1.4 g, 8 min |
+| `wheels_solid`, for one truck | 1.5 g, 11 min |
+| `wheels_hollow`, for one truck | 1.3 g, 7 min |
+| `A_assembled`, `B_assembled` | 98-99 g, 7 h |
 
-These are Bambu Studio's estimates; the printer's start-up adds 8-10 minutes per plate. Shells for the 0.4 have 3 walls and Arachne, as above; the rest use the profile's own walls.
+These are Bambu Studio's estimates; the printer's start-up adds 8-10 minutes per plate. Shells, interiors and seats are with Arachne, as above, and shells with 3 walls; the rest use the profile's own walls.
+
+### With a 0.2 mm nozzle
+Not needed, and we do not use it. Export the shells again with `-D nozzle=0.2` for finer trim, 0.25 mm wide and 0.22 high; the interiors and seats are the same for both. The supports are as above, but
+turn on "Support critical regions only" for `chassis_rear` and `truck` too. In the profile "0.10mm Standard" everything takes two to four times as long: a `shell` 8 h, a `paper_shell` 11.5 h,
+a `chassis` or an `interior` 3 h.
 
 ## Accuracy
 Main dimensions are from an NYCT datasheet; other detail is measured from photos. See RESEARCH.md.

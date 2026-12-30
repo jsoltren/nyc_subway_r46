@@ -486,7 +486,7 @@ module chassis_half(front) difference() {
 // Drop-in tray: seats, windscreens, cab and bulkhead on a thin floor. It sits on the chassis
 // and the shell goes over it. The shell's screw blocks come down past the ends, so whatever
 // stands above them is a separate corner piece, glued on top of its block.
-// Made for the 0.2 mm nozzle: nothing is thinner than 0.3 mm.
+// Nothing is thinner than 0.3 mm. The 0.4 mm nozzle prints that with Arachne walls.
 // Seat layout [N]: NYCT Operations Planning; No. 2 end from a photo of car 5617. A car 70 seats, B car 76 [D].
 // Heights h are inches above the floor; d is inches in from the outside of the tray.
 yw   = 14.4;                         // half width of the tray, mm: clears the shell's ledges and collar
