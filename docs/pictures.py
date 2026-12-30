@@ -3,13 +3,15 @@
 
     python3 docs/pictures.py [--draft] [--cpu] [picture ...]      # needs pycairo, OpenSCAD and Blender 4.2 or later
 
-Pictures: train, front, paper, exploded, interior, truck, clips, decals (default: all). Writes docs/<picture>.jpg.
+Pictures: train, front, paper, exploded, interior, truck, clips, family, decals (default: all). Writes docs/<picture>.jpg.
+family also needs the LIRR M3 project, https://github.com/jsoltren/lirr_mnr_m3, in ../lirr_m3 or in the folder $M3.
 --cpu: for when something else is using the GPU's memory.
 The script runs twice: under Python it draws the textures, then Blender runs it again to render.
 """
 import math, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-PICTURES = ("train", "front", "paper", "exploded", "interior", "truck", "clips")
+PICTURES = ("train", "front", "paper", "exploded", "interior", "truck", "clips", "family")
+M3 = os.path.abspath(os.environ.get("M3", os.path.join(ROOT, "..", "lirr_m3")))
 K = 9                                            # texture pixels per prototype inch
 SCALE, L = 87.1, 896.5
 def s(v): return v * 25.4 / SCALE
@@ -58,11 +60,17 @@ def prepare(tmp, args):
         f = os.path.join(tmp, name + ".scad")
         open(f, "w").write(f'include <{ROOT}/r46.scad>\npart="none"; car="{car}"; nozzle=0.2;\n{what}\n')
         jobs.append(subprocess.Popen(["openscad", "-q", "-o", f[:-4] + "stl", f]))
-    if any(j.wait() for j in jobs): sys.exit("OpenSCAD failed")
+    if "family" in args:                         # the M3's own script draws its paint; it runs apart from this one because both projects have a decals.py
+        os.mkdir(os.path.join(tmp, "m3"))
+        subprocess.run([sys.executable, "-B", "-c", "import sys; sys.path.insert(0, sys.argv[1]); import pictures; pictures.prepare(sys.argv[2])", os.path.join(M3, "docs"), os.path.join(tmp, "m3")], check=True)
+    if any([j.wait() for j in jobs]): sys.exit("OpenSCAD failed")
 
 def main():
     a = sys.argv[1:]; draft, cpu = "--draft" in a, "--cpu" in a; names = [x for x in a if x not in ("--draft", "--cpu")] or [*PICTURES, "decals"]
     if set(names) - {*PICTURES, "decals"}: sys.exit(__doc__)
+    if "family" in names and not os.path.exists(os.path.join(M3, "docs", "pictures.py")):
+        if "family" in a: sys.exit("family needs the LIRR M3 project in ../lirr_m3, or its folder in $M3")
+        names.remove("family"); print("Leaving out family: no LIRR M3 project in ../lirr_m3 or $M3")
     if "decals" in names:                        # the printed part of the sheet itself
         with tempfile.TemporaryDirectory() as t:
             subprocess.run(["pdftoppm", "-r", "190", "-x", "60", "-y", "60", "-W", "1420", "-H", "720", "-png", "-singlefile",
@@ -90,9 +98,9 @@ def render(tmp, draft, cpu, names):
         m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
         b.inputs["Base Color"].default_value = (*rgb, 1); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal
         return m
-    def printed(name, rgb, side, front):
+    def printed(name, rgb, side, front, rough=.42, metal=.25):
         """Plastic with the side art and then the front art over it."""
-        m = material(name, rgb, .42, .25); t = m.node_tree; b = t.nodes["Principled BSDF"]; col = None
+        m = material(name, rgb, rough, metal); t = m.node_tree; b = t.nodes["Principled BSDF"]; col = None
         shine = None
         for layer, png in (("side", side), ("front", front)):
             if not png: continue
@@ -103,7 +111,7 @@ def render(tmp, draft, cpu, names):
             t.links.new(im.outputs["Alpha"], mix.inputs[0]); t.links.new(im.outputs["Color"], mix.inputs[7])
             if col: t.links.new(col, mix.inputs[6])
             col = mix.outputs[2]
-            sh = t.nodes.new("ShaderNodeMix"); sh.inputs[2].default_value = .25; sh.inputs[3].default_value = 0
+            sh = t.nodes.new("ShaderNodeMix"); sh.inputs[2].default_value = metal; sh.inputs[3].default_value = 0
             t.links.new(im.outputs["Alpha"], sh.inputs[0])
             if shine: t.links.new(shine, sh.inputs[2])
             shine = sh.outputs[0]
@@ -159,13 +167,54 @@ def render(tmp, draft, cpu, names):
     def inside(car, x0=0, z0=0):
         def fix(v): v = straight(v); v[:, 2] += s(46); return v
         part(os.path.join(STL, f"{car}_interior.stl"), SEAT, (x0, 0, z0), fix=fix); part(os.path.join(tmp, f"corners_{car}.stl"), SEAT, (x0, 0, z0))
+    def glazing(name, png):
+        """Tinted clear sheet, thin enough not to bend the light, with the signs of the picture png on it."""
+        m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; new = t.nodes.new; b = t.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = .4
+        clear = new("ShaderNodeBsdfTransparent"); clear.inputs[0].default_value = (.62, .66, .68, 1); gloss = new("ShaderNodeBsdfGlossy"); gloss.inputs["Roughness"].default_value = .04
+        fr = new("ShaderNodeFresnel"); fr.inputs[0].default_value = 1.35; pane, last = new("ShaderNodeMixShader"), new("ShaderNodeMixShader")
+        uv = new("ShaderNodeUVMap"); uv.uv_map = "side"; im = new("ShaderNodeTexImage"); im.image = bpy.data.images.load(os.path.join(tmp, png + ".png")); im.extension = "CLIP"
+        for q, w in ((uv.outputs[0], im.inputs[0]), (im.outputs["Color"], b.inputs["Base Color"]), (im.outputs["Alpha"], last.inputs[0]), (fr.outputs[0], pane.inputs[0]), (clear.outputs[0], pane.inputs[1]),
+                     (gloss.outputs[0], pane.inputs[2]), (pane.outputs[0], last.inputs[1]), (b.outputs[0], last.inputs[2]), (last.outputs[0], t.nodes["Material Output"].inputs["Surface"])): t.links.new(q, w)
+        return m
+    def m3(num, x0, y0, turned=False, kind="lirr01"):
+        """An LIRR M3, after car() in that project's docs/pictures.py. turned: with the cab the other way."""
+        LM, T, SM = 1002, os.path.join(tmp, "m3"), os.path.join(M3, "stl"); odd = num % 2; tag = f"{kind}{num}"; RED = material("red tray", (.42, .06, .05), .5)
+        shape = json.load(open(os.path.join(T, "shape.json"))); back, out = np.array(shape["plan"]).T; round_ = np.array(shape["plan_s"])
+        def halfw(z): return np.interp(z, shape["z"], shape["halfw"])
+        def flat(v): r = math.sqrt(.5); return np.stack([r*(v[:, 0]-v[:, 1]) + s(LM)/2, r*(v[:, 0]+v[:, 1]), v[:, 2]], 1)      # these lie the other way on the bed
+        def place(o): o.location = (U*x0, U*y0, 0); o.rotation_euler[2] = math.pi*turned; return o
+        def add(f, mat, fix): place(part(f, mat, fix=fix))
+        def faces(o, v):
+            idx = np.empty(3*len(o.data.polygons), int); o.data.loops.foreach_get("vertex_index", idx); p = (v[idx]/s(1)).reshape(-1, 3, 3)
+            n = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]; return p, n, p.mean(1)
+        def side_uv(p, n, m):
+            far = m[:, 1] > 0; uv = np.stack([np.where(far[:, None], LM-p[..., 0], p[..., 0])/LM, (p[..., 2]-30)/130], 2)
+            uv[~((n[:, 1]*m[:, 1] > 0) & (np.abs(n[:, 1]) > .5) & (np.abs(m[:, 1]) > halfw(m[:, 2]) - 3.5))] = -5; return uv, far
+        o, v = load(os.path.join(SM, "shell.stl")); v = flat(v); v[:, 2] += s(40); store(place(o), v); p, n, m = faces(o, v); me = o.data; me.materials.clear(); cab = m[:, 0] < 20.2
+        for k in (-1, 1): me.materials.append(printed(f"m3 {tag}{k}", (.393, .407, .434), f"m3/side_{tag}{k:+d}", None, .38, .45))
+        me.materials.append(printed("m3 front" + tag, (.448, .462, .477), None, "m3/front_" + tag, .38, .1))
+        uv, far = side_uv(p, n, m); me.polygons.foreach_set("material_index", np.where(cab, 2, far).astype(np.int32)); me.uv_layers.new(name="side").data.foreach_set("uv", uv.ravel())
+        w = halfw(p[..., 2])/63; x, y = p[..., 0]/w, np.abs(p[..., 1])/w; face = (np.abs(m[:, 1])/halfw(m[:, 2])*63 < 59)[:, None]      # the front is unrolled round the corners
+        way = w*np.where(face, np.interp(y, out, round_), np.interp(x, back, round_) + np.maximum(x - back[-1], 0))
+        uv = np.stack([(95 - np.sign(p[..., 1])*way)/190, (p[..., 2]-30)/130], 2); uv[~cab | (n[:, 0]*(m[:, 0]-40) + n[:, 1]*m[:, 1] <= 0) | (np.abs(n[:, 2]) > .8)] = -5
+        me.uv_layers.new(name="front").data.foreach_set("uv", uv.ravel())
+        o, v = load(os.path.join(T, "glass.stl")); store(place(o), v); uv, far = side_uv(*faces(o, v)); me = o.data; me.materials.clear()
+        for k in (-1, 1): me.materials.append(glazing(f"m3 glass{tag}{k}", f"m3/glass_{tag}{k:+d}"))
+        me.polygons.foreach_set("material_index", far.astype(np.int32)); me.uv_layers.new(name="side").data.foreach_set("uv", uv.ravel())
+        add(os.path.join(SM, f"chassis_{'odd_lav' if odd else 'even'}.stl"), GREY, lambda v: flat(v)*(1, -1, -1) + (0, 0, s(48)))
+        for t in (148.7, 862.7):
+            add(os.path.join(SM, "truck.stl"), DARK, lambda v: v*(1, -1, -1) + (s(t), 0, 9.6))
+            for k in (-1, 1): add(os.path.join(T, "wheelset.stl"), STEEL, lambda v: v + (s(t + k*51), 0, 4.8))
+        o, v = load(os.path.join(SM, "interior_front.stl")); half = v[:, 0].max(); bpy.data.objects.remove(o)
+        add(os.path.join(SM, "interior_front.stl"), RED, lambda v: v + (0, 0, s(48)))
+        add(os.path.join(SM, f"interior_rear_{'odd_lav' if odd else 'even'}.stl"), RED, lambda v: v + (half, 0, s(48)))
     def box(mat, a, b):
         bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object
         o.scale = [U*(q-p) for p, q in zip(a, b)]; o.location = [U*(p+q)/2 for p, q in zip(a, b)]; o.data.materials.append(mat)
-    def track(x0, x1):
+    def track(x0, x1, y=0):
         rail, tie = material("rail", (.35, .32, .30), .35, .7), material("tie", (.10, .075, .055), .8)
-        for k in (-1, 1): box(rail, (x0, k*8.65-.4, -2), (x1, k*8.65+.4, 0)); box(rail, (x0, k*8.65-.9, -2.2), (x1, k*8.65+.9, -1.9))
-        for i in range(int((x1-x0)/6.5)): box(tie, (x0+6.5*i+2, -15, -4), (x0+6.5*i+4.8, 15, -2.2))
+        for k in (-1, 1): box(rail, (x0, y+k*8.65-.4, -2), (x1, y+k*8.65+.4, 0)); box(rail, (x0, y+k*8.65-.9, -2.2), (x1, y+k*8.65+.9, -1.9))
+        for i in range(int((x1-x0)/6.5)): box(tie, (x0+6.5*i+2, y-15, -4), (x0+6.5*i+4.8, y+15, -2.2))
     def floor(z):
         bpy.ops.mesh.primitive_plane_add(size=900, location=(0, 0, U*z)); bpy.context.object.data.materials.append(material("floor", (.86, .87, .88), .7))
 
@@ -184,7 +233,7 @@ def render(tmp, draft, cpu, names):
             if any(d.type == t for d in pr.devices):
                 for d in pr.devices: d.use = d.type == t
                 sc.cycles.device = "GPU"; break
-        sc.cycles.samples = 48 if draft else 160; sc.cycles.use_denoising = True
+        sc.cycles.samples = 48 if draft else 160; sc.cycles.use_denoising = True; sc.cycles.transparent_max_bounces = 24
         sc.view_settings.view_transform = "Standard"; sc.view_settings.exposure = -.45        # keeps the decal colors true
         sc.render.resolution_x, sc.render.resolution_y = w, h; sc.render.resolution_percentage = 50 if draft else 100
         sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 90
@@ -198,6 +247,12 @@ def render(tmp, draft, cpu, names):
             for i, (car, num) in enumerate((("A", 6194), ("B", 6195))):
                 x = i*(s(L)+3); shell(car, num, x); under(x); trucks(x); inside(car, x)
             track(-150, 700); floor(-4); shoot(name, (-165, -265, 88), (112, 0, 10), 50, 2000, 860)
+        elif name == "family":                   # the LIRR's M3 of about 2001 on the next track
+            for i, (car, num) in enumerate((("A", 6194), ("B", 6195))):
+                x = i*(s(L)+3); shell(car, num, x); under(x); trucks(x); inside(car, x)
+            m3(9821, -48, 52); m3(9822, 2*s(1010.7) - 47, 52, turned=True)
+            for y in (0, 52): track(-300, 800, y)
+            floor(-4); shoot(name, (-222, -159, 82), (38, 26, 13), 54, 2000, 1000)
         elif name == "front":
             shell("A", 6194); under(); trucks(); inside("A"); track(-150, 400); floor(-4)
             shoot(name, (-122, -60, 58), (8, -1, 17), 70, 1400, 1100)

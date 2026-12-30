@@ -16,6 +16,12 @@ The files in `stl/` are for the 0.4 mm nozzle, except the interiors and seats, w
 the paper ones less than one. `facet_deg` sets how smooth the body's curves are: the degrees from one facet to the next, normally 4. For a quicker,
 coarser draft add `-D facet_deg=12`.
 
+## Family photo
+![The R46 with the LIRR's M3 of about 2001 on the next track](docs/family.jpg)
+
+The R46 and a relative from the Long Island Rail Road: the [LIRR and Metro-North M3](https://github.com/jsoltren/lirr_mnr_m3), an HO model made the same way,
+here in its LIRR look of about 2001. The clip-in wheels below come from that project. It is not needed to build this one.
+
 ## Parts for one car
 ![Exploded view: shell, interior, chassis and trucks](docs/exploded.jpg)
 
@@ -365,7 +371,7 @@ Main dimensions are from an NYCT datasheet; other detail is measured from photos
 - Guessed: how far the underfloor boxes reach inward, traction motors.
 - Left smooth for decals: route sign, destination signs, car numbers, MTA roundel. See "Decals for the detailed shells".
 - Left out: safety chains, spring hoses, wipers, tread-plate texture. Brackets are there.
-- `docs/pictures.py` redraws the pictures in this file from the STLs. It needs Blender.
+- `docs/pictures.py` redraws the pictures in this file from the STLs. It needs Blender. The family photo also needs the M3 project, in `../lirr_m3` or the folder `$M3`.
 
 ## License
 - **Models and documents** (`stl/`, `docs/`, the PDFs, README and RESEARCH): CC BY 4.0, see `LICENSE`.
