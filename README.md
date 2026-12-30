@@ -1,5 +1,12 @@
 # NYC Subway R46, HO scale (1:87.1)
 
+![An A car and a B car of an R train, with the decals](docs/train.jpg)
+
+A 3D-printable model of the New York City Subway's R46 cars, as rebuilt in 1990-92: detailed shells, a full interior, chassis, trucks and decals
+for a four-car R train. Made for a Bambu X1C with PLA; everything is parametric OpenSCAD. The pictures here are renderings of the STLs, not
+photos of printed cars; the track is only for show.
+
+
 `r46.scad` is the parametric source. Set `part`, `car` ("A" cab / "B" no cab) and `nozzle`
 (0.4 or 0.2) in the Customizer, or:
 
@@ -10,6 +17,8 @@ the paper ones less than one. `facet_deg` sets how smooth the body's curves are:
 coarser draft add `-D facet_deg=12`.
 
 ## Parts for one car
+![Exploded view: shell, interior, chassis and trucks](docs/exploded.jpg)
+
 | Part | Qty | Size (mm) |
 |---|---|---|
 | `shell` | 1 | 261 long, turned 45 degrees: 200 x 200 on the bed |
@@ -78,6 +87,10 @@ All have `_front` and `_rear` halves too.
   - Glue the halves over two pins of 1.75 mm filament, 15 mm long.
 
 ## Decals for the detailed shells
+![Cab front with the route sign decal in its recess](docs/front.jpg)
+
+![The decal sheet](docs/decals.png)
+
 `paper/R46_waterslide_6194.pdf` is one US Letter sheet of waterslide decals for a four-car R train, **6194-6195-6197-6196**, with
 spares of everything. It fills the top half of the page, so the rest of the film can be used again. For another set:
 
@@ -100,6 +113,8 @@ The paper sheets below show the same positions at full size. The side signs all 
 `SIDE_TEXT` in the script, up to 15 characters.
 
 ## Paper-sided version
+![A car with paper sides and front](docs/paper.jpg)
+
 `paper_shell` (or `paper_shell_front` + `paper_shell_rear`) replaces the detailed shell: the same
 outline and mounts, but with smooth, closed sides and cab front for printed paper, which is glued on.
 The roof and blind ends stay bare plastic, so they keep the air conditioning grilles and the recessed
@@ -119,6 +134,8 @@ sides, and the letter in `front()` for the cab. One set needs 2 A shells and 2 B
 The rear halves of A and B are the same part.
 
 ## Interior
+![Interior of the A car, cab at the left](docs/interior.jpg)
+
 `interior` is a tray with all the seats, windscreens, the cab bulkhead with its door, the
 operator's seat and the hand brake. The cab is open across the full width of the car, and follows videos of the real one. The A car has 70 seats and the B car 76, as on the real cars. It fits the detailed
 shell and the existing chassis; neither had to change. (It fits the paper-sided shell too, but cannot be seen there.)
@@ -172,6 +189,8 @@ lengths under "Screws": longer ones reach the seats or lift the tray. The eight 
 left and right of the center line. From the underside of the tray to the ceiling is 25.9 mm, and 24.5 mm for the two end ones: cut the wire a little shorter.
 
 ## Wheels
+![Truck with its wheels](docs/truck.jpg)
+
 **To run it:** buy 4 metal HO 33" wheelsets per car, with RP-25 code 110 wheels and pinpoint
 axles about 1.015" (25.8 mm) long. Kadee #520 is one candidate (a retailer lists its axle at
 1.018"). InterMountain lists 1.006", which will be looser. Spread the sideframes gently and snap
@@ -302,3 +321,14 @@ Main dimensions are from an NYCT datasheet; other detail is measured from photos
 - Guessed: how far the underfloor boxes reach inward, traction motors.
 - Left smooth for decals: route sign, destination signs, car numbers, MTA roundel. See "Decals for the detailed shells".
 - Left out: safety chains, spring hoses, wipers, tread-plate texture. Brackets are there.
+- `docs/pictures.py` redraws the pictures in this file from the STLs. It needs Blender.
+
+## License
+- **Models and documents** (`stl/`, `docs/`, the PDFs, README and RESEARCH): CC BY 4.0, see `LICENSE`.
+- **Code** (`r46.scad` and the Python scripts): MIT, see `LICENSE-CODE`.
+- **Exception:** `paper/lcd_R_broadway_local.png` is adapted from the photo
+  ["From the R Train td (2018-09-19) 05 - Broadway Local"](https://commons.wikimedia.org/wiki/File:From_the_R_Train_td_(2018-09-19)_05_-_Broadway_Local.jpg)
+  by Tdorante10, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): cropped, straightened and recolored. That image, the paper sides that use it
+  (`paper/R46_decals_6194.pdf`) and the picture of them (`docs/paper.jpg`) are CC BY-SA 4.0 instead. The waterslide sheet does not use it.
+- **Not covered:** the logos and names of the MTA and New York City Transit are trademarks of the Metropolitan Transportation Authority. The decals are
+  for your own models. This project is not connected with or endorsed by the MTA.
