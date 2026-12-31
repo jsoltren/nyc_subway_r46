@@ -269,9 +269,35 @@ Do not use 1.75 mm filament for the axles: the printed holes come out too tight 
 Printed flanges are too rough to run well. Metal wheelsets come assembled and need none of this.
 
 ## Printing (Bambu X1C)
+### The quick way: one plate per car
+`plates/R46_A_B.3mf` is a Bambu Studio project with everything placed and set up: plate 1 is a whole A car, plate 2 a whole B car. Each has the detailed shell, chassis,
+interior, loose seats, two `truck_clip` and two sets of `wheels_hollow`. You add the screws, couplers and glazing.
+
+| Plate | Time | Plastic |
+|---|---|---|
+| 1, A car | 7.1 h | 98 g |
+| 2, B car | 7.0 h | 98 g |
+
+1. Open it with Bambu Studio 2.9.2 or later, as a project, not "import geometry only". Do not use auto-arrange or auto-orient: the long parts only just fit, at 27 degrees.
+2. Check the plate type. It is set to **Smooth PEI Plate / High Temp Plate** with the bed at 65 C, which is how we set up a Garolite (G10) plate; let it warm up for 10 minutes.
+   For another plate, choose it from the list, and for smooth PEI itself put the bed back to 55 C, the profile's own value.
+3. Slice, look at the preview, print.
+
+What is set in it, for the 0.4 mm nozzle, "0.12mm Fine" and Bambu PLA Basic:
+- Arachne walls everywhere, and 3 walls for the shell.
+- 5 mm brims: outer for the chassis, interior and axles, outer and inner for the shell. None on the trucks, wheels and seats.
+- Supports for the shell only: tree, on build plate only, "Support critical regions only", plus **a line of supports down the middle of the ceiling**. That line comes from the part
+  "middle support" inside each shell, a support enforcer: delete it, or change its size, as you like. If you widen or lengthen it, keep it off the steps in the ceiling near the ends,
+  or the slicer supports the full width there.
+
+It slices without warnings, but has not been printed yet. One failed part can spoil the whole plate, so try a truck and a set of wheels first. `plates/make_plate.py` rebuilds
+the project from the STLs; the reasons for the layout are in RESEARCH.md, "One plate per car".
+
+### Part by part
 - The one-piece shell fits the 256 mm bed diagonally, so there is no joint to hide. Do not let
   auto-arrange turn it.
 - **Everything is printed with the 0.4 mm nozzle:** 0.12 mm layers and the Arachne wall generator, with 3 walls for the shells. The raised trim is made for it, 0.45 mm wide and 0.35 high.
+- Put a 5 mm brim on the big parts: "Outer brim only" for the chassis and interior, "Outer and inner brim" for the shell. Where a brim would run off the bed the slicer cuts it off there, which is fine.
 - Arachne matters most for the interior and seats. The raised dividers between the seats are 0.3 mm thick, narrower than the nozzle's line. In the slicer, Arachne gives them
   plastic (slightly too thick), while the profile's own "Classic" walls skip parts of them. Look at them in the preview.
 - ABS shrinks more and may warp on the long diagonal: add a brim, or print the halves.
@@ -314,6 +340,7 @@ blocks (corners and doorways) and the floor of the recessed end doors. Scrape th
   six as "enforce" with the support painting tool, keeping the other settings. That adds about 15 minutes at 0.20 mm layers, or 25 at 0.12 mm.
   Take the trees off gently.
 - **Ceiling.** It bridges 23-27 mm across the car. Some sag shows only from inside: there is about 3 mm of roof above it.
+  To be safer, support the middle with a strip of support enforcer 6 mm wide, as in the project above: about an hour and 7 g more.
 
 **Flat shells.** The supports fill only the recess, 3.6 mm tall, and come out through the open bottom. They add about 15 minutes and 8 g.
 - Do set the xy distance: at the default 0.35 mm, thin strands of support also go up into the screw holes.

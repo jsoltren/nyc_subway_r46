@@ -310,6 +310,57 @@ Rerun the collision checks with `part="check_chassis"`, `check_insert`, `check_j
 `check_chassis` with `clr=-0.1` must not be empty. For `check_swing`, a truck raised 1.2 mm at 12 degrees touches the skirt. Do not check by importing the STLs back into
 OpenSCAD 2021.01: it rejects them, then reports "empty", which looks like a pass.
 
+## One plate per car
+`plates/R46_A_B.3mf`, written by `plates/make_plate.py`. Checked by slicing with Bambu Studio 2.9.2 from the command line and measuring the G-code: no errors or warnings on either plate.
+Not checked: opening it in the program's window, and any print. **Written so that the [M3 project](https://github.com/jsoltren/lirr_mnr_m3) can use it too.**
+
+### What the X1C leaves free
+| Limit | Value |
+|---|---|
+| Bed | 256 x 256 mm |
+| Corner it cannot print, front left | 18 x 28. Bambu Studio refused to slice when the shell's outline reached into it |
+| Start-up lines along the front | up to y = 12 at x = 18-240: the purge line, and more lines if flow calibration is on. The slicer does **not** warn about these. We keep the front 13 free |
+| G-code against model positions | the G-code for this printer has y 2 mm lower than the part's place on the bed; allow for that when measuring it |
+
+### Turning the parts
+Three long parts side by side at 45 degrees leave the least room; a flatter angle is better, until the longest part no longer fits across the bed. For parts of about 253 mm at the outside and
+the shell (261 x 35) between them, with 5.5 mm kept at the edges and the front 12.5 free:
+
+| Angle | Gap between the parts, A car |
+|---|---|
+| 45 | 0.3 mm |
+| 38 | 2.2 |
+| 34 | 5.3 |
+| 30 | 9.6 |
+| 28 | 12.3 |
+
+We use 27 degrees with 7 mm at the edges: 11.7 mm between parts, so that two 5 mm brims fit. The long axis runs from back left to front right, away from the corner that cannot be printed.
+Small parts go in the free corner at the back right.
+
+### Brims
+- **An outer brim may run past the edge of the bed.** The slicer cuts it off 0.2 mm inside and slices without a warning (tested at the left edge, with a chassis 1.7 mm from it). So only the part itself has to fit,
+  not the part and its brim, and a brim cut short at a corner or two is acceptable to us. It is not cut off at the start-up lines, which are up to us to avoid.
+- Two parts closer than two brims share one: at 5 mm apart the gap was filled with a single layer, with no line printed twice. They then come off the bed joined, and are cut apart.
+- "Outer and inner brim" for the shell. The inner one is left out where supports stand on the bed.
+- "Auto" gave no brim on any of the big parts.
+
+### A line of supports down the ceiling
+A support enforcer (a part of type `support_enforcer` in the object) 6 mm wide, from just below the ceiling to just above it, with "Support critical regions only" left on. It gives trees about 8 mm wide
+that end one layer below the ceiling.
+- **Do not let the strip cross an edge of the ceiling.** Where it ran over the step between the main and the lower end ceiling, or the slot for the cab bulkhead, the slicer supported the lower ceiling at its full width,
+  26 mm: 7.8 h per plate, not 7.1. Separate strips that stop 1-4 mm short of each edge do not do this.
+- Without "critical regions only" the trees spread under the whole ceiling: nearly 3 h and 20 g more for one shell.
+
+### Settings inside a project file
+- Settings that differ from Bambu's profile are listed in `different_settings_to_system`. We list them so that the program should show them as changes; that is not tested in its window.
+- Plates lie 307.2 mm apart (1.2 x the bed) in the file.
+- Garolite is set up as "High Temp Plate" at 65 C. The profile's own value for that plate is 55.
+
+### For the M3
+- Its shell (296 x 37) and chassis (288 x 36) do not fit on one plate with the front 13 mm free: even 1 mm from the edges they overlap by 1.3 mm at the best angle.
+- By their outlines, the shell and both halves of the interior do fit, at 45 degrees and 1 mm from the edges, with 19 mm between them, if the shell's outer brim may be cut off at the edge of the bed. The chassis then goes on a second plate.
+  This was only calculated: not sliced, and the trucks and wheels not placed.
+
 ## Open questions, most useful first
 1. What the underfloor boxes are, and where the battery, static converter (A) and compressor (B) sit. A photo from below
    would settle most of it.
