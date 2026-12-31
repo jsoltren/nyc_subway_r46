@@ -45,7 +45,7 @@ STRUCT = [
  ('S3', 124.25, 0, 'Truck boss and screw', 'Both trucks. M2; the truck swings on it'),
  ('S4', 165.25, 24, 'Wheel wells', '1 mm deep, over each axle'),
  ('S5', 545, -5, 'Center spine', 'Stiffens the floor'),
- ('S7', 575, 11.8 / MM, 'Shell screw, 4 at the doors', 'M2, behind the second and third doors: up into blocks in the doorways'),
+ ('S7', 575, 11.8 / MM, 'Shell screw, 2 at the doors', 'M2, up into blocks: 2nd door left, 3rd door right'),
  ('S6', 270.6, -13, 'Joint of the two halves', 'chassis_front and chassis_rear only: half-lap, glue or two M2'),
 ]
 TRUCK = [

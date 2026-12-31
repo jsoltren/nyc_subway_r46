@@ -183,16 +183,19 @@ and the 4 mm top of the bulkhead window. An interior test-printed on the X1C wit
 Sliced for the 0.4: of the section of all parts thinner than about 0.5 mm, 1% gets no plastic with Arachne walls and 11-12% with Classic ones, mostly at the 0.3 mm seat dividers.
 
 ## Screw mounts at the doors (M)
-Not on the real car. A printed car held only at its ends twisted easily until the glue set, so the shell now also has a screw block behind the second and third
-doors of each side, an idea from the LIRR M3 model. Each is 12 x 3.5 mm, from the inside of the door leaf inward, and its top is 7.5 mm below the door windows.
-- **Position:** the M3 has all its screws 12.4 mm from the center line. Here equipment hangs under three of the four doorways, and moving it would spoil its measured
-  positions. So the screws moved (`mid_scr`): left 6.6 mm out at the second door, inboard of the air tank, and 10.5 mm at the third, through a 5.6 mm hole up the
-  large cabinet; right 10.5 mm out and 1.8 mm toward the No. 2 end at the second door, between boxes R4 and R5, and 11.8 mm at the third, in the open. The holes show only from below.
-- **Interior:** the tray is cut out around the blocks with 0.25 mm to spare. The floor is 10.4 mm wide at the second doors and 15.6 mm at the third; the windscreens and seats are untouched.
-- **Flat shells:** four more screw holes in the solid body.
-- **Checked in software,** A and B: chassis, tray and screws in place in all five shells; chassis going in; tray going in at 15 heights in the detailed shell; and a way in from below
-  for a 5 mm screw head and a screwdriver as wide (`check_screws`). No contact. The controls (a 6.5 mm head, screws moved 0.8 mm sideways, the chassis 0.3 mm too high) all collided.
-- **Not checked:** how much stiffer the car gets. That needs a print.
+Not on the real car. A printed car held only at its ends twisted easily until the glue set, so the shell now also has a screw block behind two of the middle
+doors, an idea from the LIRR M3 model. Each is 12 x 3.5 mm, from the inside of the door leaf inward, and its top is 7.5 mm below the door windows.
+- **Position:** the M3 has all its screws 12.4 mm from the center line. Here equipment hangs under three of the four middle doorways, and moving it would spoil its measured
+  positions. So the screws moved (`mid_scr`): 6.6 mm out at the second door on the left, inboard of the air tank, and 11.8 mm at the third on the right, in the open.
+  That is one on each side, diagonally across the car.
+- **Two, not four.** For a day there were also screws at the third door on the left, through a 5.6 mm hole up the large cabinet, and at the second on the right, where the hole cut into boxes R4
+  and R5. They spoiled the look of the underside and were taken out, with their blocks and the cutouts for them.
+- **Interior:** the tray is cut out around the blocks with 0.25 mm to spare. The floor is 17.6 mm wide at the second doors and 22.8 mm at the third; the windscreens and seats are untouched.
+- **Flat shells:** two more screw holes in the solid body.
+- **Checked in software,** A and B: chassis and screws in place, chassis going in, and the tray going in at 15 heights in the detailed shell; and a way in from below for a 5 mm screw head and a
+  screwdriver as wide (`check_screws`). No contact. As a control, an 8 mm head hits the air tank; 6.5 still passes, so there is room to spare. The other shells have the same blocks as with four
+  screws, less two; those were checked with four.
+- **Not checked:** how much stiffer the car gets, and whether two are enough. That needs a print.
 
 ## Underfloor equipment (M)
 The first chassis had invented boxes. This one is measured from side photos: camera position solved from the door
@@ -348,7 +351,9 @@ Small parts go in the free corner at the back right.
 A support enforcer (a part of type `support_enforcer` in the object) 6 mm wide, from just below the ceiling to just above it, with "Support critical regions only" left on. It gives trees about 8 mm wide
 that end one layer below the ceiling.
 - **Do not let the strip cross an edge of the ceiling.** Where it ran over the step between the main and the lower end ceiling, or the slot for the cab bulkhead, the slicer supported the lower ceiling at its full width,
-  26 mm: 7.8 h per plate, not 7.1. Separate strips that stop 1-4 mm short of each edge do not do this.
+  26 mm: 7.8 h per plate, not 7. So there is a separate strip for each part of the ceiling.
+- **How far short of the edge matters.** 0.6 mm or less: full width again. 3.5 mm: lines beside the gaps bridge the full 22-26 mm, 57 of them on the A car. 1.0 and 1.2 mm: neither. We use 1.2.
+- **Checked in the G-code,** both cars: in the first layer of each ceiling no line runs more than 9.9 mm with nothing under it, half of them less than 7 (main) or 9 mm (ends).
 - Without "critical regions only" the trees spread under the whole ceiling: nearly 3 h and 20 g more for one shell.
 
 ### Settings inside a project file
@@ -357,9 +362,18 @@ that end one layer below the ceiling.
 - Garolite is set up as "High Temp Plate" at 65 C. The profile's own value for that plate is 55.
 
 ### For the M3
-- Its shell (296 x 37) and chassis (288 x 36) do not fit on one plate with the front 13 mm free: even 1 mm from the edges they overlap by 1.3 mm at the best angle.
-- By their outlines, the shell and both halves of the interior do fit, at 45 degrees and 1 mm from the edges, with 19 mm between them, if the shell's outer brim may be cut off at the edge of the bed. The chassis then goes on a second plate.
-  This was only calculated: not sliced, and the trucks and wheels not placed.
+**A whole M3 fits on one plate: its owner has printed one that way,** with the 5 mm brims of the big parts cut off in places by the edge of the bed. That is fine, and is the way to do it for parts this long.
+- So lay the parts out by their own outlines, right up to the edges, and let the slicer cut the brims.
+- By the outlines, the shell (296 x 37), chassis (288 x 36) and both halves of the interior fit together at about 37 degrees, 0.5 mm from the edges:
+
+| Kept free along the front | Gap between shell and chassis |
+|---|---|
+| 0 | 10.6 mm |
+| 5 | 7.4 |
+| 8 | 5.0 |
+| 13, clear of all start-up lines | 1.0 |
+
+- An earlier version of this section said that the M3 needs two plates. That was wrong: it added safety margins at the edges that are not needed.
 
 ## Open questions, most useful first
 1. What the underfloor boxes are, and where the battery, static converter (A) and compressor (B) sit. A photo from below

@@ -39,14 +39,14 @@ here in its LIRR look of about 2001. The clip-in wheels below come from that pro
 Also needed: M2 x 6 screws (see "Screws"), body-mount knuckle couplers, and clear sheet for glazing.
 
 ## Screws
-Twelve **M2 x 6 pan head screws** per car, with heads up to 5 mm wide, and eight more of the same if you screw the wheels together (`wheels_hollow`):
-20 screws, one size for everything. Those of the car all go up from below. The lengths are worked
+Ten **M2 x 6 pan head screws** per car, with heads up to 5 mm wide, and eight more of the same if you screw the wheels together (`wheels_hollow`):
+18 screws, one size for everything. Those of the car all go up from below. The lengths are worked
 out from the model, not tested on a printed car.
 
 | Where | Qty | Size | Fit |
 |---|---|---|---|
 | Chassis to shell, one in each corner | 4 | M2 x 6 | the head sits on a raised pad under the chassis; the screw ends 0.2 mm short of the corner seats |
-| Chassis to shell, behind the second and third doors of each side | 4 | M2 x 6 | the same; two of the four heads go up past the equipment under the floor (see below) |
+| Chassis to shell, behind two of the middle doors | 2 | M2 x 6 | the same; both are in the open, clear of the equipment under the floor (see below) |
 | Trucks, one in each | 2 | M2 x 6 | the head goes up into a 5.6 mm pocket under the truck; 4.5 mm of thread in the chassis |
 | Wheels, `wheels_hollow` only, one in each wheel | 8 | M2 x 6 | the head sits 0.7 mm below the face of the wheel; about 4 mm of thread in the axle |
 | Couplers, one in each | 2 | M2 x 6 | for a coupler box about 3.3 mm thick: measure yours. There is only 1.9 mm of plastic to grip |
@@ -54,11 +54,14 @@ out from the model, not tested on a printed car.
 
 Longer screws reach the seats at the corners; at the trucks, anything over x8 lifts the interior.
 
-**The four at the doors** keep the car from twisting: at the ends alone, shell and chassis were very flexible until the glue set. Each goes up into a block on
-the floor inside the doorway, 12 mm wide and 3.5 mm tall, well below the door windows. The blocks also give 4 cm2 more to glue, with or without the screws.
-Going from the cab end: on the left, the first is well inboard of the long air tank and the second goes up through a round hole in the big cabinet; on the right,
-the first is between two boxes and the second in the open.
-Shells, chassis and interiors printed before December 30, 2026 do not have these. An old chassis still fits a new shell, without those four screws. An old interior does not: the blocks need its new cutouts.
+**The two at the doors** keep the car from twisting: at the ends alone, shell and chassis were very flexible until the glue set. Each goes up into a block on
+the floor inside the doorway, 12 mm wide and 3.5 mm tall, well below the door windows. The blocks also give about 2 cm2 more to glue, with or without the screws.
+Going from the cab end, one is at the second door on the left, well inboard of the long air tank, and the other at the third door on the right.
+
+**Mixing older prints:** shells, chassis and interiors printed before December 30, 2026 have no mounts at the doors, and files from December 30 and 31 had four.
+- Any chassis fits any shell: use the screws that line up.
+- An interior from before December 30 does not fit a newer shell, because the blocks need its cutouts. One with four cutouts does fit this shell, with two bare gaps in the floor.
+- An interior with two cutouts does not fit a shell with four blocks.
 
 **Different for the flat shells** (`shell_flat`, `paper_shell_flat`):
 - **With the chassis:** the same, but the coupler screws should be M2 x 5, or x6 with 1 mm of washers. Without them an x6 could hit the
@@ -194,7 +197,7 @@ The console and tall panel each stand above a matching foot on the tray. All fou
 be left out.
 
 ### Fitting it
-1. Hold the shell upside down. There is a screw block in each corner, on either side of the end door (and four more in the doorways, which stay bare). Glue the corner pieces onto
+1. Hold the shell upside down. There is a screw block in each corner, on either side of the end door (and two more in the doorways, which stay bare). Glue the corner pieces onto
    the blocks, on the side that faces the roof, straight sides against the car side.
    - **Single seats** (No. 2 end, both cars): raised divider toward the end wall, open side toward the bench they complete.
    - **Pairs** (No. 1 end, B car): backs to the end wall.
@@ -275,8 +278,8 @@ interior, loose seats, two `truck_clip` and two sets of `wheels_hollow`. You add
 
 | Plate | Time | Plastic |
 |---|---|---|
-| 1, A car | 7.1 h | 98 g |
-| 2, B car | 7.0 h | 98 g |
+| 1, A car | 7.0 h | 97 g |
+| 2, B car | 6.9 h | 97 g |
 
 1. Open it with Bambu Studio 2.9.2 or later, as a project, not "import geometry only". Do not use auto-arrange or auto-orient: the long parts only just fit, at 27 degrees.
 2. Check the plate type. It is set to **Smooth PEI Plate / High Temp Plate** with the bed at 65 C, which is how we set up a Garolite (G10) plate; let it warm up for 10 minutes.
@@ -287,8 +290,8 @@ What is set in it, for the 0.4 mm nozzle, "0.12mm Fine" and Bambu PLA Basic:
 - Arachne walls everywhere, and 3 walls for the shell.
 - 5 mm brims: outer for the chassis, interior and axles, outer and inner for the shell. None on the trucks, wheels and seats.
 - Supports for the shell only: tree, on build plate only, "Support critical regions only", plus **a line of supports down the middle of the ceiling**. That line comes from the part
-  "middle support" inside each shell, a support enforcer: delete it, or change its size, as you like. If you widen or lengthen it, keep it off the steps in the ceiling near the ends,
-  or the slicer supports the full width there.
+  "middle support" inside each shell, a support enforcer: delete it, or change its size, as you like. With it no line of the ceiling hangs free for more than 10 mm;
+  without it, 22-26 mm. It is in pieces that stop 1.2 mm short of each step in the ceiling: if they get closer than about 1 mm, the slicer supports the full width at the ends.
 
 It slices without warnings, but has not been printed yet. One failed part can spoil the whole plate, so try a truck and a set of wheels first. `plates/make_plate.py` rebuilds
 the project from the STLs; the reasons for the layout are in RESEARCH.md, "One plate per car".
@@ -340,7 +343,7 @@ blocks (corners and doorways) and the floor of the recessed end doors. Scrape th
   six as "enforce" with the support painting tool, keeping the other settings. That adds about 15 minutes at 0.20 mm layers, or 25 at 0.12 mm.
   Take the trees off gently.
 - **Ceiling.** It bridges 23-27 mm across the car. Some sag shows only from inside: there is about 3 mm of roof above it.
-  To be safer, support the middle with a strip of support enforcer 6 mm wide, as in the project above: about an hour and 7 g more.
+  To be safer, support the middle with a strip of support enforcer 6 mm wide, as in the project above: about an hour and 7 g more, and no bridge longer than 10 mm.
 
 **Flat shells.** The supports fill only the recess, 3.6 mm tall, and come out through the open bottom. They add about 15 minutes and 8 g.
 - Do set the xy distance: at the default 0.35 mm, thin strands of support also go up into the screw holes.

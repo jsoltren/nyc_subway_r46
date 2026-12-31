@@ -55,19 +55,20 @@ def turn(v):
     t = np.radians(TURN)
     return v @ np.array([[np.cos(t), np.sin(t), 0], [-np.sin(t), np.cos(t), 0], [0, 0, 1]])
 
-# Strips along the middle of the shell's ceiling, (from, to) along the car. They stop short of the steps between the main
-# ceiling and the lower ones at the ends, and of the slot for the A car's cab bulkhead: a strip that crosses one of those
-# edges makes the slicer support the whole width of the end ceiling.
+# The parts of the shell's ceiling, (from, to) along the car: the main one, the lower ones at the ends, and on the A car a gap for
+# the cab bulkhead. A strip of support goes along the middle of each and stops SHORT mm from its ends. Under about 1 mm the
+# slicer supports the whole width of the end ceilings; over about 2 it leaves full-width bridges at the gaps.
 MAIN, LOW = (28.8, 31), (27.5, 28.6)     # heights, around the ceilings at 29.5 and 28.0
-STRIPS = dict(A=[(-77, 87, MAIN), (94, 118, LOW), (-106, -84, LOW), (-119, -112, LOW)],
-              B=[(-79.5, 89.5, MAIN), (91.5, 121, LOW), (-121, -81.5, LOW)])
+CEILING = dict(A=[(-80.3, 90.5, MAIN), (90.5, 124.4, LOW), (-107.5, -80.3, LOW), (-126.7, -109.3, LOW)],
+               B=[(-80.3, 90.5, MAIN), (90.5, 124.4, LOW), (-124.4, -80.3, LOW)])
+SHORT = 1.2
 
 def middle_support(car, half=3):
     """Support enforcers. The STLs lie along x = y."""
     r = 2 ** -.5
     f = np.array([(0, 2, 1), (1, 2, 3), (4, 5, 6), (5, 7, 6), (0, 1, 4), (1, 5, 4), (2, 6, 3), (3, 6, 7), (0, 4, 2), (2, 4, 6), (1, 3, 5), (3, 7, 5)])
-    return join([(np.array([((a - b) * r, (a + b) * r, c) for c in z for b in (-half, half) for a in (u0, u1)]), f)
-                 for u0, u1, z in STRIPS[car]])
+    return join([(np.array([((a - b) * r, (a + b) * r, c) for c in z for b in (-half, half) for a in (u0 + SHORT, u1 - SHORT)]), f)
+                 for u0, u1, z in CEILING[car]])
 
 def parts(car):
     wheels = list(pieces(*load('wheels_hollow')))

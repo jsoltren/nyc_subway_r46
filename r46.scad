@@ -72,8 +72,9 @@ z_cb    = s(z_floor) - floor_t;     // chassis underside, mm
 z_coup  = 11.52;                    // coupler box seat, mm: Kadee-type box near NMRA height
 trucks  = [(L-truck_c)/2, (L+truck_c)/2];
 x_scr   = 9;                        // shell screws, mm from each end
-// and at the second and third doors: [door, mm from its middle, y in mm]. Each is where a screwdriver gets past what hangs under the floor
-mid_scr = [[1,0,-6.6], [1,1.8,10.5], [2,0,-10.5], [2,0,11.8]];
+// and one at the second door on the left, one at the third on the right: [door, mm from its middle, y in mm]. Both are clear of
+// what hangs under the floor; at the other two doorways a screw would go through the equipment
+mid_scr = [[1,0,-6.6], [2,0,11.8]];
 function is_cab(end) = car=="A" && end==0;
 function viewer_left(end) = end==0 ? 1 : -1;                 // sign of y at the left of someone facing that end
 
@@ -323,7 +324,7 @@ module mounts() {
   intersection() { body(-wall+.2, 20); mid_blocks(); }
   door_sills();
 }
-// Screw blocks inside the second and third doors, against the twisting of the body. c: clearance round them
+// Screw blocks inside two of the middle doors, against the twisting of the body. c: clearance round them
 module mid_blocks(c=0) for (m=mid_scr) scale([1,sign(m[2]),1]) translate([s(doors[m[0]])-6-c, abs(m[2])-3.1-c, s(z_floor)-(c>0?1:0)]) cube([12+2*c, 20, 3.5+(c>0?1.5:0)]);
 module at_mid() for (m=mid_scr) translate([s(doors[m[0]])+m[1], m[2], 0]) children();
 module at_shell_screws() { for (x=[x_scr, s(L)-x_scr], k=[-1,1]) translate([x, k*11, 0]) children(); at_mid() children(); }
@@ -462,7 +463,7 @@ module chassis() {
       for (k=[-1,1]) translate([s(t+k*wheelb/2),0,z_cb]) cube([14,23,2], center=true); // wheel wells
     }
     at_shell_screws() translate([0,0,z_cb-2]) cylinder(d=screw_clear, h=5);
-    at_mid() translate([0,0,-1]) cylinder(d=screw_head, h=1+s(z_floor)-screw_grip);                 // way in for the head and the screwdriver, through the equipment
+    at_mid() translate([0,0,-1]) cylinder(d=screw_head, h=1+s(z_floor)-screw_grip);                 // way in for the head and the screwdriver
     // coupler box seats and screws
     for (x=[0, s(L)]) {
       translate([x-14,-4.75,z_cb-1]) cube([28,9.5,z_coup-z_cb+1]);
