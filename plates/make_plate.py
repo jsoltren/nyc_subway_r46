@@ -78,6 +78,8 @@ def parts(car):
     shell = dict(BRIM, brim_type='outer_and_inner', enable_support=1, support_type='tree(auto)',
                  support_critical_regions_only=1, support_on_build_plate_only=1, wall_loops=3)
     none = dict(brim_type='no_brim')
+    SOLID = dict(none, sparse_infill_density='100%', sparse_infill_pattern='zig-zag')       # both halves of a detachable coupler, one for each end
+    turned_90 = lambda m: (m[0][:, [1, 0, 2]] * (-1, 1, 1), m[1])
     at = LONG[car]
     # name, mesh, settings, places on the bed, a long part?, enforcer
     return [
@@ -87,6 +89,7 @@ def parts(car):
         ('loose seats', load(f'{car}_seats'), none, [(165, 222)], False, None),
         ('truck', load('truck_clip'), none, [(234, 234), (194, 234)], False, None),
         ('wheels', join(flat), none, [(240, 202), (212, 202)], False, None),
+        ('coupler', turned_90(load('coupler_hook')), SOLID, [(236, 180)], False, None),
         ('axle', tall[0], OUTER, [(168, 245), (153, 245), (138, 245), (123, 245)], False, None),
     ]
 

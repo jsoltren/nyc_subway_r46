@@ -306,12 +306,71 @@ are rounded over 6" each way (G).
 Checked in software: all 11 detailed-model STLs are closed meshes and fit a 256 mm bed; assembled length and width match
 the datasheet, height is 0.35 mm over because of the raised bonnet joint band; no collisions between
 shell, chassis and trucks (trucks at 0 and +/-12 degrees), for A and B cars.
-Not checked: printing, wheelset fit, coupler height, minimum curve radius.
+Not checked: printing, wheelset fit, coupler height.
 
-Rerun the collision checks with `part="check_chassis"`, `check_insert`, `check_joint`,
-`check_lap`, `check_swing` and `check_interior` (up to 10 minutes each, `check_interior` longer): each should report an empty object. As a control,
-`check_chassis` with `clr=-0.1` must not be empty. For `check_swing`, a truck raised 1.2 mm at 12 degrees touches the skirt. Do not check by importing the STLs back into
+`python3 tools/build.py --checks` runs all the collision checks, and some controls that must collide, such as `check_chassis` with `clr=-0.1`. For `check_swing`, a truck raised 1.2 mm at 12 degrees touches the skirt. Do not check by importing the STLs back into
 OpenSCAD 2021.01: it rejects them, then reports "empty", which looks like a pass.
+
+## Raised trim
+**What was wrong:** ribs, drip rail, and bonnet mouldings had flat undersides, so the whole first line of each hung in the air beside the wall. On the first Amfleet two such ribs came off. The G-code of our plate showed the same:
+each of the eight ribs began with strands up to 46 mm long, and the drip rail with one of 240 mm on each side.
+
+**Now** each line grows out of the wall in three steps of one layer, 0.12 mm, and is 0.18 mm taller (`lines()`); window and door frames and the small boxes do the same (`grow()`). After the Amfleet's `ribs_2d()`.
+
+| A car's plate, walls in midair for more than 12 mm | Before | Now |
+|---|---|---|
+| Ribs, mouldings, drip rail, lower edges of the window frames | 2199 mm | 0 |
+| All | 3693 mm | 1494 mm |
+
+What is left was there before: tops of the windows and their bars, the steps at the ends, and the edge of the lower end ceilings. Measured with `tools/check_gcode.py`. Not printed yet.
+
+**The ceiling stays as it is.** The Amfleet went from a flat ceiling to a vault without supports, because fine grooves across its flat middle cut the first layer into patches that hung and turned to strings. This one has never had grooves there. A vault was
+tried in the slicer, 30 degrees up to a crown 9 mm wide at 140" ATR, for the A car's plate:
+
+| Ceiling | Supports | Time | Plastic |
+|---|---|---|---|
+| **flat, as measured** | **tree (auto), critical regions only, with the 6 mm line** | **7.2 h** | **99 g** |
+| flat | tree (manual): the line, and everything under 3.8 mm | 7.8 | 103 |
+| vault | tree (auto), critical regions only | 7.6 | 103 |
+| vault | tree (manual): only under 3.8 mm | 7.1 | 98 |
+
+So a vault would save next to nothing here, and would lose the measured section. It would spare taking out the line of supports: if that gives trouble in a print, it is the thing to try.
+
+## Couplers
+`couplers.scad` holds the Acela's couplers; what depends on the car is in its first block, so that the file can go to other models. What had to change on the car:
+- **Seat:** 21 mm wide instead of 9.5, for the 13.2 mm wide hooks and their swing. It is 0.1 mm deep. The pads of the shell screws beside it stay whole.
+- **End platform and apron:** their undersides were at 11.37 mm and the coupler's top is at 11.52, so they touched, as a bought coupler box would have. The middle 21 mm are now cut to 11.62 mm.
+- **Screw:** the seat has only 1.9 mm of plastic, not the 3.2 mm of the Acela's pads. So 4.1 mm of coupler is left above the screw head instead of 2.8, and an M2 x 6 ends level with the floor. How well it holds is not tested.
+- **Length:** screws 9 mm from the ends, 4 mm between the cars, 22 mm from screw to screw. That is the Acela's "8" coupler, so the halves also match in length.
+- **Curves:** on a plain curve of 18" radius nothing touches; there the trucks have turned 12 degrees, as far as was checked. In an S-curve the ends move apart sideways and the coupler swings much further, 27 degrees at 34" and 52 at 18".
+  At 32" the hook grazes the pad of a shell screw; at 18" it hits the end of a car, which the checks use as a control.
+
+## The four projects side by side
+For the next car. Where [Acela](https://github.com/jsoltren/acela-express), [Amfleet](https://github.com/jsoltren/amfleet), [M3 and M2](https://github.com/jsoltren/lirr_mnr_m3), and this one stand on January 1, 2027, read from their files and G-code.
+
+| | What works best so far | R46 | M3, M2 | Amfleet, Metroliner | Acela |
+|---|---|---|---|---|---|
+| Couplers | printed bar and hook, 6 mm tall, solid, with a catch | yes | no | no | yes, the source |
+| Ceiling | nothing drawn across the flat middle; or a vault without supports | flat, plain | flat, **with grooves** | vault | flat, **with grooves** |
+| Raised lines | sloped underside, three steps | yes | **flat** | yes, the source | **flat** |
+| Screws along the middle | two or more, in the open | two | four, at the doors | two | **none on the coaches** |
+| Axle clips | mouth 0.32 mm under the axle | same | same | same, **printed, perfect** | same |
+| `check_gcode.py` | with walls in midair | yes, the source | older | none | older |
+| Walls in midair, first plate | less is better | 1494 mm | **5846** | 746 | 1342 |
+
+**The grooves are the main warning.** The M3's "Lessons for the next car" recommends drawing the lights as lines across the flat middle. The Amfleet followed that, and its ceiling came out as strings. In the G-code of its first print 1745 mm hung in one layer of the main
+ceiling. The M3's present plate has 3017 mm in the one and 1637 in the other of its two ceilings: expect the same. Leave the middle plain.
+
+**For a new car, start with:**
+1. Body and ceiling: 30 degree sides, and a plain middle. If the roof leaves room, a vault with a crown under 9 mm needs no supports; if not, a flat middle up to 25 mm with one 6 mm line of supports.
+2. Every raised line with a sloped underside, 0.45 mm wide and three layers of steps.
+3. Six shell screws, two of them near the middle, placed before the underfloor equipment.
+4. Coupler pads 10.4 mm wide and 3 mm or more thick at 11.52 mm above the rail, with 13.2 mm free beside and around them, and nothing lower than 11.6 mm in front. Then `couplers.scad` fits as it is.
+5. Trucks, axles, and wheels as on the Amfleet, which were perfect in print.
+6. Clearances from the Acela's "For other projects," which says what was printed and what was not.
+7. Slice, and run `tools/check_gcode.py`, before the first print.
+
+**Still waiting for a print:** the vault, the sloped undersides, the couplers' present fit, and the clips of the M3 and R46.
 
 ## One plate per car
 `plates/R46_A_B.3mf`, written by `plates/make_plate.py`. Checked by slicing with Bambu Studio 2.9.2 from the command line and measuring the G-code: no errors or warnings on either plate.

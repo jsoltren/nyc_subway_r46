@@ -12,7 +12,8 @@ photos of printed cars; the track is only for show.
     openscad -o out.stl -D 'part="shell"' -D 'car="A"' r46.scad
 
 Everything in `stl/` is for the 0.4 mm nozzle, interiors and seats included. A detailed shell takes about 2.5 minutes to export,
-the paper ones less than one. `facet_deg` sets how smooth the body's curves are: the degrees from one facet to the next, normally 4. For a quicker,
+the paper ones less than one. The couplers are in `couplers.scad`, which `r46.scad` reads. `python3 tools/build.py` exports every part in parallel and runs all the checks;
+`tools/build.py A_shell chassis` only those parts. `facet_deg` sets how smooth the body's curves are: the degrees from one facet to the next, normally 4. For a quicker,
 coarser draft add `-D facet_deg=12`.
 
 ## Family photo
@@ -35,8 +36,9 @@ here in its LIRR look of about 2001. The clip-in wheels below come from that pro
 | `interior` (or `interior_front` + `interior_rear`), optional | 1 | 253 long, also turned 45 degrees |
 | `seats`, optional, goes with the interior | 1 | four small loose pieces (see "The loose corner pieces") |
 | `wheels`, for `truck`, display only | 2 | 4 wheels and 2 spacer tubes each; the axles are 0.041" wire (see "Wheels") |
+| `coupler_hook` or `coupler_bar` | 1 per car | two halves of a detachable coupler, one for each end; or one bar between two cars (see "Couplers") |
 
-Also needed: M2 x 6 screws (see "Screws"), body-mount knuckle couplers, and clear sheet for glazing.
+Also needed: M2 x 6 screws (see "Screws") and clear sheet for glazing. Body-mount knuckle couplers can take the place of the printed ones.
 
 ## Screws
 Ten **M2 x 6 pan head screws** per car, with heads up to 5 mm wide, and eight more of the same if you screw the wheels together (`wheels_hollow`):
@@ -49,7 +51,7 @@ out from the model, not tested on a printed car.
 | Chassis to shell, behind two of the middle doors | 2 | M2 x 6 | the same; both are in the open, clear of the equipment under the floor (see below) |
 | Trucks, one in each | 2 | M2 x 6 | the head goes up into a 5.6 mm pocket under the truck; 4.5 mm of thread in the chassis |
 | Wheels, `wheels_hollow` only, one in each wheel | 8 | M2 x 6 | the head sits 0.7 mm below the face of the wheel; about 4 mm of thread in the axle |
-| Couplers, one in each | 2 | M2 x 6 | for a coupler box about 3.3 mm thick: measure yours. There is only 1.9 mm of plastic to grip |
+| Couplers, one at each end | 2 | M2 x 6 | printed ones: the head sinks into the coupler, and the screw ends level with the floor. For a bought coupler box: about 3.3 mm thick, measure yours. There is only 1.9 mm of plastic to grip |
 | Chassis halves, if printed in two | 0 | glue instead | only 1 mm of thread, and anything over 2 mm long lifts the interior |
 
 Longer screws reach the seats at the corners; at the trucks, anything over x8 lifts the interior.
@@ -72,6 +74,23 @@ Self-tapping screws for plastic grip best, but ordinary M2 machine screws should
 - The holes for the threads are 1.7 mm, the clearance holes 2.4. Stop as soon as a screw is snug: PLA strips easily.
 - Leave the truck screws slightly loose, so that the trucks can swivel.
 - A 2-56, the usual Kadee coupler screw, is slightly larger than M2: open the chassis hole to about 1.8 mm for it.
+
+## Couplers
+Printed couplers from [the Acela model](https://github.com/jsoltren/acela-express), fitted to this car. They screw to the seats under the ends of the chassis and turn on their screws, so leave those a little loose.
+
+| | For | How |
+|---|---|---|
+| `coupler_bar` | cars that stay together | one bar between two cars, a screw at each end |
+| `coupler_hook` | places where you want to take the train apart | half a bar on each car. Lift one car to separate them, lower it until it clicks to couple |
+
+- Both halves of a `coupler_hook` are the same, so any car goes with any other, either way around. The file has two, enough for one car.
+- **Curves:** the cars stand 4 mm apart, which clears an 18" radius. Where two curves meet in an S with no straight track between them, 34". From the software check, just not touching: allow a little more.
+- **Put the sunk side down,** with the number and the wide holes for the screw heads facing the track.
+- **Print them solid,** 100% infill with the rectilinear pattern. The build plates have that set.
+- **Find your fit first.** The joint is the Acela's, and its latest fit has not been printed yet. That project's `plates/Fit_test.3mf` has three pairs with different springs, in under an hour. Put the best one into `leaf_t` in `couplers.scad`; if the tabs
+  are tight even without the click, raise `coup_fit` there by 0.03. Then export the part again.
+- **Not for the flat shells,** whose solid ends leave no room for these to swing. Use a coupler box there.
+- **Shells and chassis from before January 1, 2027** have a seat that is too narrow and end platforms 0.15 mm too low. The bar fits with a 0.4 mm washer on top of each end; a hook would rub on the chassis.
 
 ## Assembled cars, for sharing
 `stl/A_assembled.stl` and `stl/B_assembled.stl` (`part="display"`) are whole cars fused into one solid each: detailed
@@ -274,12 +293,12 @@ Printed flanges are too rough to run well. Metal wheelsets come assembled and ne
 ## Printing (Bambu X1C)
 ### The quick way: one plate per car
 `plates/R46_A_B.3mf` is a Bambu Studio project with everything placed and set up: plate 1 is a whole A car, plate 2 a whole B car. Each has the detailed shell, chassis,
-interior, loose seats, two `truck_clip` and two sets of `wheels_hollow`. You add the screws, couplers and glazing.
+interior, loose seats, two `truck_clip`, two sets of `wheels_hollow`, and a `coupler_hook`. You add the screws and glazing.
 
 | Plate | Time | Plastic |
 |---|---|---|
-| 1, A car | 7.0 h | 97 g |
-| 2, B car | 6.9 h | 97 g |
+| 1, A car | 7.2 h | 99 g |
+| 2, B car | 7.0 h | 99 g |
 
 1. Open it with Bambu Studio 2.9.2 or later, as a project, not "import geometry only". Do not use auto-arrange or auto-orient: the long parts only just fit, at 27 degrees.
 2. Check the plate type. It is set to **Smooth PEI Plate / High Temp Plate** with the bed at 65 C, which is how we set up a Garolite (G10) plate; let it warm up for 10 minutes.
@@ -402,6 +421,7 @@ Main dimensions are from an NYCT datasheet; other detail is measured from photos
   what most of the boxes are is not. A and B cars share one chassis, although the real ones differ somewhere.
 - Guessed: how far the underfloor boxes reach inward, traction motors.
 - Left smooth for decals: route sign, destination signs, car numbers, MTA roundel. See "Decals for the detailed shells".
+- Raised lines on the sides are 0.18 mm taller than drawn, with a sloped underside, so that they print without hanging in the air.
 - Left out: safety chains, spring hoses, wipers, tread-plate texture. Brackets are there.
 - `docs/pictures.py` redraws the pictures in this file from the STLs. It needs Blender. The family photo also needs the M3 project, in `../lirr_m3` or the folder `$M3`.
 

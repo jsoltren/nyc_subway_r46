@@ -8,7 +8,7 @@
 // Seen from outside at y<0 the cab is on the left; at y>0 it is on the right.
 
 /* [What to render] */
-part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, interior, interior_front, interior_rear, seats, chassis, chassis_front, chassis_rear, truck, wheels, truck_clip, wheels_solid, wheels_hollow, display, shell_filled, shell_filled_front, shell_filled_rear, shell_flat, shell_flat_front, shell_flat_rear, paper_shell_flat, paper_shell_flat_front, paper_shell_flat_rear, spacers, shell_test]
+part = "assembly"; // [assembly, shell, shell_front, shell_rear, paper_shell, paper_shell_front, paper_shell_rear, interior, interior_front, interior_rear, seats, chassis, chassis_front, chassis_rear, truck, wheels, truck_clip, wheels_solid, wheels_hollow, display, coupler_bar, coupler_hook, shell_filled, shell_filled_front, shell_filled_rear, shell_flat, shell_flat_front, shell_flat_rear, paper_shell_flat, paper_shell_flat_front, paper_shell_flat_rear, spacers, shell_test]
 car  = "A";        // [A:A car (cab), B:B car (no cab)]
 
 /* [Printing] */
@@ -32,6 +32,8 @@ screw_pilot = 1.7;  // M2 self-tapping
 screw_clear = 2.4;
 screw_head  = 5.6;  // pocket for a 5 mm pan head
 screw_grip  = 2.7;  // plastic under the head of a shell screw: an M2 x 6 then ends inside the 3.5 mm screw block
+
+include <couplers.scad>             // gap, x_pin, coup_fit and leaf_t are set there
 
 /* [Hidden] */
 $fn = 64;                           // for circles and rounded corners; the body has facet_deg
@@ -157,7 +159,6 @@ module on_end(end, depth=8.6)
   translate([end==0 ? -2 : s(L)+2-depth, 0, 0]) rotate([90,0,90]) linear_extrude(depth) children();
 module at_end(end) if (end==0) children(); else translate([s(L),0,0]) mirror([1,0,0]) children();
 module ring(t) difference() { offset(t) children(); children(); }
-module slab(z, t=line) translate([-5,-50,s(z)-t/2]) cube([s(L)+10,100,t]);
 
 // ================= 2D outlines =================
 module door_2d() translate([0, s(z_floor+door_h/2)]) rrect(s(door_w), s(door_h), s(2.5));
@@ -178,21 +179,26 @@ module sides_open_2d() {
 }
 
 // ================= Shell =================
+// Raised trim grows out of the wall in three steps of one layer each, from the Amfleet model: with a flat underside the whole first line of a rib
+// hangs in the air, and on the first Amfleet some ribs came off. What grows is its children, moved down by .12 and .24 mm where they stand out less
+module grow() for (j=[1:3]) intersection() {
+  body(relief*j/3);
+  for (d=j==3 ? [0] : [0,-.12*(3-j)]) translate([0,0,d]) children();
+}
+// Lines along the car, z in inches, .18 mm taller than line. In step j the underside is higher by .12 mm
+module lines(z, x0, x1) for (j=[1:3]) intersection() {
+  body(relief*j/3);
+  for (v=z) translate([x0, -50, s(v)-line/2+.12*(j-2)]) cube([x1-x0, 100, line+.06-.12*(j-2)]);
+}
 module side_trim() {
-  intersection() {
-    body(relief);
-    both_sides() {
-      ring(line) sides_open_2d();                                    // window and door frames
-      difference() {                                                 // rib groups, broken by the doors
-        for (z=[45, 48.5, 52, 55.5, 70.5, 74, 77.5, 81])
-          translate([s(x_joint), s(z)-line/2]) square([s(L-2*x_joint), line]);
-        for (d=doors) translate([s(d),0]) offset(s(1.5)) door_2d();
-      }
-      translate([s(x_joint), s(z_drip)-line/2]) square([s(L-2*x_joint), line]);
-      // door guide-light housings
-      for (x=concat([for (w=wins, k=[-1,1]) w+k*46], [doors[0]-61])) translate([s(x), s(117)]) square(s(4), center=true);
-    }
+  grow() both_sides() offset(line) sides_open_2d();                  // window and door frames; filled: the openings are cut later
+  difference() {                                                     // rib groups, broken by the doors
+    lines([45, 48.5, 52, 55.5, 70.5, 74, 77.5, 81], s(x_joint), s(L-x_joint));
+    both_sides() for (d=doors) translate([s(d),0]) offset(s(1.5)) door_2d();
   }
+  lines([z_drip], s(x_joint), s(L-x_joint));
+  grow() both_sides()                                                // door guide-light housings
+    for (x=concat([for (w=wins, k=[-1,1]) w+k*46], [doors[0]-61])) translate([s(x), s(117)]) square(s(4), center=true);
   // joint between fiberglass bonnet and stainless body, right over the roof
   intersection() {
     body(relief);
@@ -209,7 +215,7 @@ module step_2d(in=0) intersection() {
 }
 module platform(end) difference() {
   at_end(end) {
-    z0 = s(z_apron)+e; z1 = s(z_floor); t = .5;
+    z0 = z_coup+.1; z1 = s(z_floor); t = .5;                 // .25 mm higher than the apron, to clear the couplers
     translate([0,0,z0]) linear_extrude(z1-z0-.2) step_2d(.45);
     for (z=[z0, (z0+z1-t)/2]) translate([0,0,z]) linear_extrude(t) step_2d();
     translate([0,0,z1-t]) linear_extrude(t-.2) step_2d();
@@ -219,25 +225,17 @@ module platform(end) difference() {
 }
 module end_trim(end) {
   cab = is_cab(end);
-  intersection() {
-    body(relief);
-    union() {
-      on_end(end) {
-        ring(line) storm_win_2d(end);
-        if (!cab) ring(line) rdoor_2d();
-        if (cab) for (k=[-1,1]) {
-          ring(line) face_win_2d(k);
-          for (y=[29.5,42]) translate([k*s(y),s(66.3)]) circle(d=s(10.5));
-        }
-        if (cab) translate([s(35.5), s(77.5)]) square([s(20), line], center=true);   // handrail over the lamps
-      }
-      // bonnet mouldings wrap round to the joint
-      at_end(end) intersection() {
-        for (z=belts) slab(z);
-        translate([-1,-50,0]) cube([s(x_joint)+1,100,100]);
-      }
+  grow() on_end(end) {                                               // frames, filled: the openings are cut later
+    offset(line) storm_win_2d(end);
+    if (!cab) offset(line) rdoor_2d();
+    if (cab) for (k=[-1,1]) {
+      offset(line) face_win_2d(k);
+      for (y=[29.5,42]) translate([k*s(y),s(66.3)]) circle(d=s(10.5));
     }
+    if (cab) translate([s(35.5), s(77.5)]) square([s(20), line], center=true);   // handrail over the lamps
   }
+  // bonnet mouldings wrap round to the joint
+  if (end==0) lines(belts, -1, s(x_joint)); else lines(belts, s(L-x_joint), s(L)+1);
   // spring and hose brackets on the corners; hinges and grab rails at the door
   intersection() {
     body(.5);
@@ -273,9 +271,11 @@ module end_cuts(end) {
     }
   }
 }
-// raised centre of the apron, clears the coupler
-module apron_cut(end)
+// raised centre of the apron, clears the coupler; and a little more height in its middle, where the couplers swing
+module apron_cut(end) {
+  at_end(end) translate([-2,-10.5,0]) cube([2+s(26),21,z_coup+.1]);
   on_end(end, 2+s(26)) polygon([[-s(47),0],[-s(47),s(35)],[-s(43.6),s(z_apron)],[s(43.6),s(z_apron)],[s(47),s(35)],[s(47),0]]);
+}
 // Blind-end storm door, set back behind its jambs
 module back(end, d) translate([end==0 ? d : -d, 0, 0]) children();
 module rear_door(end, window=true) difference() {
@@ -464,10 +464,10 @@ module chassis() {
     }
     at_shell_screws() translate([0,0,z_cb-2]) cylinder(d=screw_clear, h=5);
     at_mid() translate([0,0,-1]) cylinder(d=screw_head, h=1+s(z_floor)-screw_grip);                 // way in for the head and the screwdriver
-    // coupler box seats and screws
-    for (x=[0, s(L)]) {
-      translate([x-14,-4.75,z_cb-1]) cube([28,9.5,z_coup-z_cb+1]);
-      translate([x+(x==0?9:-9),0,z_cb-1]) cylinder(d=screw_pilot, h=5);
+    // coupler seats, as wide as the detachable couplers swing, and their screws. The pads of the shell screws beside them stay whole
+    for (n=[0,1]) at_end(n) {
+      difference() { translate([-14,-10.5,z_cb-1]) cube([28,21,z_coup-z_cb+1]); for (k=[-1,1]) translate([x_scr,k*11,0]) cylinder(d=6.2, h=20); }
+      translate([x_pin,0,z_cb-1]) cylinder(d=screw_pilot, h=5);
     }
   }
 }
@@ -589,7 +589,7 @@ module end_zone(n, x=x_end) translate([n==0 ? -5 : s(L)-x, -50, 0]) cube([x+5, 1
 module interior_cuts() { mid_blocks(.25); at_floor() {
   for (n=[0,1], k=[-1,1]) translate([n==0?-1:s(L)-x_end, k>0?8.75:-28.75, -1]) cube([x_end+1, 20, 5]);
   for (n=[0,1]) if (!is_cab(n)) translate([n==0?-1:s(L)-7.1, -9, -1]) cube([8.1, 18, 5]);
-  for (x=[9, s(L)-9]) translate([x,0,-1]) cylinder(d=2.6, h=3);
+  for (x=[x_pin, s(L)-x_pin]) translate([x,0,-1]) cylinder(d=2.6, h=3);
   for (p=poles) translate([s(p[0]),s(p[1]),-1]) cylinder(d=.65, h=3);   // stanchions: 0.5 mm wire
 } }
 // Everything that stands on the floor, before it is divided into tray and corner pieces
@@ -902,7 +902,7 @@ module shell_filled() difference() {
 }
 // Solid above the floor, and flat at the bottom of the skirt, end platforms included. Below the floor it is
 // recessed like the hollow shells, with the same screw holes, so any chassis made for those fits.
-module flat_feet() for (n=[0,1]) at_end(n) translate([0,0,s(z_sill)]) linear_extrude(s(z_apron-z_sill)+.1) step_2d(.45);
+module flat_feet() for (n=[0,1]) at_end(n) translate([0,0,s(z_sill)]) linear_extrude(z_coup+.2-s(z_sill)) step_2d(.45);
 z_rec = s(z_floor)+.1;               // top of the recess, mm: a little room for the bridge to sag
 module flat_recess() {
   intersection() {
@@ -933,6 +933,12 @@ module spacers() for (i=[0,1]) translate([i*10,0,0]) difference() {
 }
 
 // ================= Output =================
+// Slow to work out: tools/build.py does them once, in the folder pre, and every part and check that needs them reads them from there
+pre = "";
+module the(name) if (pre=="") children(); else import(str(pre, "/", name, "_", car, ".nef3"));
+module the_shell() the("shell") shell();
+module the_interior() the("interior") interior();
+
 module assembly() {
   color("silver") shell();
   color("#444") chassis();
@@ -945,7 +951,7 @@ module assembly() {
 // Whole car fused into one solid, for sharing and viewing. Parts overlap by a few hundredths of a
 // millimetre so that they join; the bearing cups are filled. Not meant for assembly.
 module display() translate([0,0,.8]) {
-  shell();
+  the_shell();
   translate([0,0,.02]) chassis();
   translate([0,0,-.01]) tray();
   for (n=[0,1], k=[-1,1]) translate([0,0,-.1]) corner(n, k);
@@ -959,12 +965,12 @@ module display() translate([0,0,.8]) {
 }
 module diag() rotate(plate_angle) translate([-s(L)/2,0,0]) children();
 if (part=="assembly")           assembly();
-else if (part=="shell")         diag() translate([0,0,-s(z_sill)]) shell();
-else if (part=="shell_front")   translate([0,0,-s(z_sill)]) closed_front() shell();
-else if (part=="shell_rear")    translate([-s(x_split),0,-s(z_sill)]) shell_rear() shell();
-else if (part=="paper_shell")       diag() translate([0,0,-s(z_sill)]) paper_shell();
-else if (part=="paper_shell_front") translate([0,0,-s(z_sill)]) shell_front() paper_shell();
-else if (part=="paper_shell_rear")  translate([-s(x_split),0,-s(z_sill)]) shell_rear() paper_shell();
+else if (part=="shell")         diag() translate([0,0,-s(z_sill)]) the_shell();
+else if (part=="shell_front")   translate([0,0,-s(z_sill)]) closed_front() the_shell();
+else if (part=="shell_rear")    translate([-s(x_split),0,-s(z_sill)]) shell_rear() the_shell();
+else if (part=="paper_shell")       diag() translate([0,0,-s(z_sill)]) the("paper_shell") paper_shell();
+else if (part=="paper_shell_front") translate([0,0,-s(z_sill)]) shell_front() the("paper_shell") paper_shell();
+else if (part=="paper_shell_rear")  translate([-s(x_split),0,-s(z_sill)]) shell_rear() the("paper_shell") paper_shell();
 else if (part=="interior")       diag() translate([0,0,-s(z_floor)]) tray();                 // the corner pieces are in "seats"
 // interior halves meet in the middle of the second doorway
 else if (part=="interior_front") translate([0,0,-s(z_floor)]) intersection() { tray(); side_of(true, s(doors[1])); }
@@ -980,34 +986,42 @@ else if (part=="truck_clip")    rotate([180,0,0]) translate([0,0,-z_top]) truck(
 else if (part=="wheels_solid")  wheel_plate(7, 6.5) { solid_wheel(); solid_axle(); }
 else if (part=="wheels_hollow") wheel_plate(6, 6) { hollow_wheel(); hollow_axle(); }
 else if (part=="display")       display();
+else if (part=="coupler_bar")   coupler_bar(gap);
+else if (part=="coupler_hook")  couplers(gap);
+else if (part=="save_shell")            render() shell();
+else if (part=="save_interior")         render() interior();
+else if (part=="save_shell_filled")     render() shell_filled();
+else if (part=="save_shell_flat")       render() shell_flat();
+else if (part=="save_paper_shell")      render() paper_shell();
+else if (part=="save_paper_shell_flat") render() paper_shell_flat();
 // variants that need few or no supports
-else if (part=="shell_filled")        diag() translate([0,0,-s(z_sill)]) shell_filled();
-else if (part=="shell_filled_front")  translate([0,0,-s(z_sill)]) closed_front(119) shell_filled();
-else if (part=="shell_filled_rear")   translate([-s(x_split),0,-s(z_sill)]) shell_rear() shell_filled();
-else if (part=="shell_flat")          diag() translate([0,0,-s(z_sill)]) shell_flat();
-else if (part=="shell_flat_front")    translate([0,0,-s(z_sill)]) flat_half(true) shell_flat();
-else if (part=="shell_flat_rear")     translate([-s(x_split),0,-s(z_sill)]) flat_half(false) shell_flat();
-else if (part=="paper_shell_flat")       diag() translate([0,0,-s(z_sill)]) paper_shell_flat();
-else if (part=="paper_shell_flat_front") translate([0,0,-s(z_sill)]) flat_half(true) paper_shell_flat();
-else if (part=="paper_shell_flat_rear")  translate([-s(x_split),0,-s(z_sill)]) flat_half(false) paper_shell_flat();
+else if (part=="shell_filled")        diag() translate([0,0,-s(z_sill)]) the("shell_filled") shell_filled();
+else if (part=="shell_filled_front")  translate([0,0,-s(z_sill)]) closed_front(119) the("shell_filled") shell_filled();
+else if (part=="shell_filled_rear")   translate([-s(x_split),0,-s(z_sill)]) shell_rear() the("shell_filled") shell_filled();
+else if (part=="shell_flat")          diag() translate([0,0,-s(z_sill)]) the("shell_flat") shell_flat();
+else if (part=="shell_flat_front")    translate([0,0,-s(z_sill)]) flat_half(true) the("shell_flat") shell_flat();
+else if (part=="shell_flat_rear")     translate([-s(x_split),0,-s(z_sill)]) flat_half(false) the("shell_flat") shell_flat();
+else if (part=="paper_shell_flat")       diag() translate([0,0,-s(z_sill)]) the("paper_shell_flat") paper_shell_flat();
+else if (part=="paper_shell_flat_front") translate([0,0,-s(z_sill)]) flat_half(true) the("paper_shell_flat") paper_shell_flat();
+else if (part=="paper_shell_flat_rear")  translate([-s(x_split),0,-s(z_sill)]) flat_half(false) the("paper_shell_flat") paper_shell_flat();
 else if (part=="spacers")             spacers();
 // short piece of the shell, to try the window bars and both ceiling heights before printing a car
-else if (part=="shell_test") translate([-s(cx[0])+18.45,0,-s(z_sill)]) intersection() { shell(); translate([s(cx[0])-18.45,-50,0]) cube([51,100,100]); }
+else if (part=="shell_test") translate([-s(cx[0])+18.45,0,-s(z_sill)]) intersection() { the_shell(); translate([s(cx[0])-18.45,-50,0]) cube([51,100,100]); }
 // interference checks: each should come out empty
-else if (part=="check_chassis") intersection() { shell(); translate([0,0,-.02]) chassis(); }
-else if (part=="check_insert")  intersection() { shell(); translate([0,0,-3]) chassis(); }
-else if (part=="check_joint")   intersection() { closed_front() shell(); translate([.02,0,0]) shell_rear() shell(); }
-// interior in place; then the shell on its way down over the tray, with the corner pieces already in it
+else if (part=="check_chassis") intersection() { the_shell(); translate([0,0,-.02]) chassis(); }
+else if (part=="check_insert")  intersection() { the_shell(); translate([0,0,-3]) chassis(); }
+else if (part=="check_joint")   intersection() { closed_front() the_shell(); translate([.02,0,0]) shell_rear() the_shell(); }
+// interior in place; and, in check_lower, the shell on its way down over the tray, with the corner pieces already in it
 else if (part=="check_interior") {
-  intersection() { union() { shell(); closed_front() shell(); chassis(); } translate([0,0,.02]) interior(); }
-  for (z=[.5,1,2,3,4,5,7,9,11,13,16,19,22,25,28]) intersection() {
-    union() { shell(); closed_front() shell(); for (n=[0,1], k=[-1,1]) translate([0,0,.02]) corner(n, k); }
-    translate([0,0,-z]) tray();
-  }
+  intersection() { union() { the_shell(); closed_front() the_shell(); chassis(); } translate([0,0,.02]) the_interior(); }
+}
+else if (part=="check_lower") for (z=lower) intersection() {
+  union() { the_shell(); closed_front() the_shell(); for (n=[0,1], k=[-1,1]) translate([0,0,.02]) corner(n, k); }
+  translate([0,0,-z]) tray();
 }
 else if (part=="check_lap")     intersection() { chassis_half(true); translate([.02,0,0]) chassis_half(false); }
 else if (part=="check_swing")   intersection() {
-  union() { translate([0,0,.02]) chassis(); shell(); }
+  union() { translate([0,0,.02]) chassis(); the_shell(); }
   for (t=trucks, a=swing) translate([s(t),0,0]) rotate(a + (t<L/2 ? 0 : 180)) {
     truck(clip=gear!="metal"); on_axles() gear_set(); }
 }
@@ -1018,10 +1032,27 @@ else if (part=="check_glue")    intersection() {                                
   union() { mirror([0,0,1]) solid_wheel(); translate([0,0,wheel_gap]) solid_wheel(); }
 }
 else if (part=="check_screws")  intersection() {                                                  // M2 x 6 in the shell, with the way in for a screwdriver as wide as the
-  union() { shell(); chassis(); interior(); }                                                     // head. The core of the thread is thinner than its hole: what it touches is in the way
-  at_shell_screws() translate([0,0,s(z_floor)-screw_grip]) { cylinder(d=1.5, h=6); translate([0,0,-15.02]) cylinder(d=head_d, h=15); }
+  union() { the_shell(); chassis(); the_interior(); }                                                     // head. The core of the thread is thinner than its hole: what it touches is in the way
+  union() {
+    at_shell_screws() translate([0,0,s(z_floor)-screw_grip]) { cylinder(d=1.5, h=6); translate([0,0,-15.02]) cylinder(d=head_d, h=15); }
+    for (n=[0,1]) at_end(n) translate([x_pin,0,z_coup-coup_t]) { cylinder(d=1.5, h=6); translate([0,0,-15.02]) cylinder(d=head_d, h=15); }
+  }
 }
+// the couplers on their screws, turned each way, against the car and its trucks
+else if (part=="check_coupler") intersection() {
+  translate([s(L)-x_pin,0,0]) for (a=turns) rotate(a) coup_room(2*x_pin+gap, z_coup);
+  union() { the_shell(); chassis(); for (a=swing) translate([s(trucks[1]),0,0]) rotate(a+180) { truck(clip=gear!="metal"); on_axles() gear_set(); } }
+}
+// two cars coupled on a curve: this one's far end, and another's near end, which tools/build.py places: pose = [x, y, angle] of its axes from this one's
+else if (part=="check_coupled") { intersection() { far_end(); near_end(); }  intersection() { coupled_bar(); union() { far_end(); near_end(); } } }
+// one detachable coupler in the other. move: shifted, mm; tilt: turned about the middle of the joint, degrees
+else if (part=="check_hook")    intersection() { coupler_hook(gap); translate([0,0,coup_h/2]) translate(move) rotate(tilt) translate([0,0,-coup_h/2]) rotate(180) coupler_hook(gap); }
+module near_end() translate([pose[0],pose[1],0]) rotate(pose[2]) intersection() { union() { the_shell(); chassis(); } translate([-10,-50,0]) cube([50,100,100]); }
+module far_end() intersection() { union() { the_shell(); chassis(); } translate([s(L)-40,-50,0]) cube([50,100,100]); }
+module coupled_bar() let(a=[s(L)-x_pin,0], d=[pose[0]+x_pin*cos(pose[2]), pose[1]+x_pin*sin(pose[2])]-a) translate(a) rotate(atan2(d[1],d[0])) coup_room(norm(d), z_coup);
+turns = [-27,-14,0,14,27];  pose = [s(L)+gap,0,0];  move = [0,0,0];  tilt = [0,0,0];
 head_d = 5;
+lower = [.5,1,2,3,4,5,7,9,11,13,16,19,22,25,28];
 swing = [-12,0,12];  gear = "metal";  down = [.5:.5:12];  push = 0;                              // gear: metal, solid or hollow
 module on_axles() for (k=[-1,1]) translate([k*s(wheelb)/2,0,wheel_d/2]) children();
 module gear_set(d=journal_d) if (gear=="metal") wheelset(); else { clip_wheelset(gear=="hollow", $jd=d); }
